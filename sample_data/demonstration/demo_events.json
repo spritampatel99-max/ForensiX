@@ -1,0 +1,29 @@
+{
+  "demo": true,
+  "events": [
+    {
+      "ts": "2026-03-14T09:26:53Z",
+      "level": "INFO",
+      "event": "session_start",
+      "actor": "demo.analyst"
+    },
+    {
+      "ts": "2026-03-14T09:31:10Z",
+      "level": "WARN",
+      "event": "archive_created",
+      "path": "shared/demo.zip"
+    },
+    {
+      "ts": "2026-03-14T09:42:05Z",
+      "level": "ERROR",
+      "event": "backup_failed",
+      "code": "DEMO-552"
+    },
+    {
+      "ts": "2026-03-14T10:02:44Z",
+      "level": "INFO",
+      "event": "evidence_export",
+      "actor": "demo.analyst"
+    }
+  ]
+}

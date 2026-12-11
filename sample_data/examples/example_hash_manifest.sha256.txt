@@ -1,0 +1,17 @@
+# ForensiX SHA-256 evidence manifest
+# Case: FX-DEMO-2026-001 — DEMONSTRATION — Harbour Logistics Workstation Review
+# Generated: 2026-12-11T13:34:30+00:00 UTC by ForensiX v1.0.0
+# Format: <sha256>  <evidence-number>/<filename>
+# A matching digest proves identical observed bytes, not provenance or authenticity.
+
+90935674e06c865e0b07a7f8c9b9dacf86049c91bfee97c41101b9c5fc5ac34e  EVD-0001/demo_photo_exif.jpg
+390b93c43f6f28c8e5d6c794f6167f6f15c202b26eb1a90207b4e5ff54ddfdc1  EVD-0002/demo_graphic_no_exif.png
+057afb4ae20ba0e543691a0c0bea2810d135ee97334eef1519b9fe7eda017ace  EVD-0003/demo_handover.pdf
+92472bd03fab42eae93daf24d545d5d8971ed0ee9083e23946e59afd59c43270  EVD-0004/demo_incident_notes.txt
+a0a677cdc73fdbcf63730f3eb50a5437dda4f494c97415fb3397b43a4dd22238  EVD-0005/demo_activity.csv
+df7bb5111b96a5830e7b63917539cf99885ed6ab7d5ed986a44ded3df3ce4f17  EVD-0006/demo_events.json
+cbc5f81684707a784dc45cf98b43f8bea7fd644dc4812afd24b3e53703f251a6  EVD-0007/demo_handover.eml
+a910e732022bdb1b76219ac7eefb500f9cf1e22b861429b740f85a832c9dc16a  EVD-0008/demo_archive.zip
+003cfb60491f9dfd4f4a4f8d9fe8de85cc1db77c86434dd399500509f4311474  EVD-0009/demo_records.sqlite
+4adc186414e30f8f8a025422ebaf3262ffc9ca000237ad4f9147b4ad7188e011  EVD-0010/demo_not_really_a_pdf.pdf
+92472bd03fab42eae93daf24d545d5d8971ed0ee9083e23946e59afd59c43270  EVD-0011/demo_incident_notes_copy.txt

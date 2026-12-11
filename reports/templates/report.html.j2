@@ -1,0 +1,340 @@
+{% autoescape true %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ data.report_title }}</title>
+<style>
+  :root {
+    --ink: #16202b; --muted: #5b6b7c; --line: #d8e0e8; --accent: #0b6e99;
+    --accent-soft: #e8f3f8; --warn: #8a5a00; --warn-soft: #fff4dc; --bad: #a02020;
+    --good: #146c43; --code: #f4f6f8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #fff;
+         font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; }
+  .page { max-width: 900px; margin: 0 auto; padding: 42px 46px 70px; }
+  .cover { border-top: 6px solid var(--accent); padding-top: 26px; margin-bottom: 30px; }
+  .brand { letter-spacing: 3px; font-weight: 700; color: var(--accent); font-size: 11pt; }
+  h1 { font-size: 26pt; line-height: 1.2; margin: 10px 0 6px; }
+  h2 { font-size: 15pt; margin: 32px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 12pt; margin: 20px 0 7px; }
+  h4 { font-size: 10.5pt; margin: 14px 0 5px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  p { margin: 6px 0 10px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.6pt; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; }
+  .kv { display: flex; gap: 10px; border-bottom: 1px dotted var(--line); padding: 4px 0; }
+  .kv .k { min-width: 170px; color: var(--muted); }
+  .kv .v { word-break: break-word; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 8.8pt; }
+  th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; }
+  tr:nth-child(even) td { background: #fafcfe; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; word-break: break-all; }
+  pre { background: var(--code); border: 1px solid var(--line); padding: 10px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 8.4pt; font-weight: 600; }
+  .badge.good { color: var(--good); background: #e6f4ec; }
+  .badge.warn { color: var(--warn); background: var(--warn-soft); }
+  .badge.bad { color: var(--bad); background: #fbe9e9; }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; margin: 12px 0; }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.bad { border-color: var(--bad); background: #fbe9e9; }
+  .demo { background: #7a1f1f; color: #fff; text-align: center; padding: 8px; font-weight: 700;
+          letter-spacing: 2px; margin-bottom: 22px; }
+  .toc { columns: 2; column-gap: 28px; font-size: 9.5pt; }
+  .toc div { break-inside: avoid; padding: 2px 0; }
+  .evidence-card { border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; margin: 14px 0; break-inside: avoid; }
+  .footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 8px; color: var(--muted); font-size: 8.4pt; }
+  @media print {
+    .page { max-width: none; padding: 18mm 16mm; }
+    h2 { break-after: avoid; }
+    table { break-inside: auto; }
+    tr { break-inside: avoid; }
+    .demo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  {% if data.case.is_demo or data.evidence | selectattr("is_demo") | list %}
+  <div class="demo">DEMONSTRATION DATA — NOT A REAL INVESTIGATION</div>
+  {% endif %}
+
+  <div class="cover">
+    <div class="brand">FORENSIX · DIGITAL FORENSICS INVESTIGATION TOOLKIT</div>
+    <h1>{{ data.report_title }}</h1>
+    <p class="muted">Report reference: <span class="mono">{{ data.report_reference }}</span><br>
+    Generated {{ data.generated_at_display }} ({{ data.timezone }})<br>
+    {{ data.app.name }} v{{ data.app.version }} · Documenting observations, not a certification</p>
+  </div>
+
+  <div class="callout">
+    <strong>Scope of this document.</strong> This report records observations produced by ForensiX from
+    imported evidence together with analyst-authored notes. Automatically extracted facts and investigator
+    interpretations are presented in separate sections. Hash values identify observed byte sequences; they do
+    not by themselves prove origin or authenticity.
+  </div>
+
+  <h2>Contents</h2>
+  <div class="toc">
+    {% for section in data.sections %}<div>{{ loop.index }}. {{ section }}</div>{% endfor %}
+  </div>
+
+  <h2>1. Case information</h2>
+  <div class="grid">
+    <div class="kv"><span class="k">Case number</span><span class="v mono">{{ data.case.case_number }}</span></div>
+    <div class="kv"><span class="k">Case title</span><span class="v">{{ data.case.title }}</span></div>
+    <div class="kv"><span class="k">Status</span><span class="v">{{ data.case.status }}</span></div>
+    <div class="kv"><span class="k">Priority</span><span class="v">{{ data.case.priority }}</span></div>
+    <div class="kv"><span class="k">Reference number</span><span class="v">{{ data.case.reference_number or "—" }}</span></div>
+    <div class="kv"><span class="k">Created (UTC)</span><span class="v">{{ data.case.created_at_utc or "—" }}</span></div>
+    <div class="kv"><span class="k">Investigation start</span><span class="v">{{ data.case.investigation_start_utc or "not recorded" }}</span></div>
+    <div class="kv"><span class="k">Tags</span><span class="v">{{ data.case.tags or "—" }}</span></div>
+  </div>
+  {% if data.case.description %}<p>{{ data.case.description }}</p>{% endif %}
+
+  <h2>2. Investigator information</h2>
+  <div class="kv"><span class="k">Investigator</span><span class="v">{{ data.analyst.name or "not recorded" }}</span></div>
+  <div class="kv"><span class="k">Organization</span><span class="v">{{ data.analyst.organization or "not recorded" }}</span></div>
+  <div class="kv"><span class="k">Report generated by</span><span class="v">{{ data.generated_by or data.analyst.name or "operator" }}</span></div>
+
+  <h2>3. Investigation scope and objectives</h2>
+  <p><strong>Scope.</strong> {{ data.scope_text or "Scope was not entered for this report." }}</p>
+  <p><strong>Objectives.</strong> {{ data.objectives_text or "Objectives were not entered for this report." }}</p>
+
+  <h2>4. Evidence inventory</h2>
+  <table>
+    <thead><tr><th>Evidence</th><th>Filename</th><th>Format</th><th>Size</th><th>Imported (UTC)</th><th>Verification</th></tr></thead>
+    <tbody>
+    {% for item in data.evidence %}
+      <tr>
+        <td class="mono">{{ item.evidence_number }}</td>
+        <td>{{ item.original_filename }}</td>
+        <td>{{ item.detected_format }}</td>
+        <td>{{ item.size_human }}</td>
+        <td class="mono">{{ item.imported_at_utc }}</td>
+        <td>{{ item.verification_status }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6">No evidence items were selected for this report.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>5. Acquisition and import methodology</h2>
+  <p>Evidence was imported through the ForensiX evidence vault workflow. Each source file was fingerprinted,
+  hashed with SHA-256, copied in streaming mode into the case vault, and the stored copy was hashed again.
+  Import status and verification status are recorded per item. The import is a <strong>file-level copy</strong>,
+  not a forensic disk image: it does not capture deleted data, slack space, raw sectors or every filesystem
+  attribute. Original source files were opened read-only and were not modified by ForensiX.</p>
+
+  <h2>6. Hashing methodology</h2>
+  <p>SHA-256 is the primary integrity algorithm. SHA-512 is optional. MD5 and SHA-1 are available only for
+  legacy comparison and are not treated as strong integrity assurance. Files are read in fixed-size chunks so
+  large files are never loaded entirely into memory. If a file changes size or modification time during
+  hashing, the result is flagged instead of silently trusted.</p>
+
+  <h2>7. Evidence integrity verification</h2>
+  <table>
+    <thead><tr><th>Evidence</th><th>Recorded SHA-256</th><th>Status</th><th>Notes</th></tr></thead>
+    <tbody>
+    {% for item in data.evidence %}
+      <tr>
+        <td class="mono">{{ item.evidence_number }}</td>
+        <td class="mono">{{ item.sha256 }}</td>
+        <td>{{ item.verification_status }}</td>
+        <td>{{ item.acquisition_notes or "—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if data.custody_verification.valid %}
+    <p><span class="badge good">Custody chain verified</span> {{ data.custody_verification.checked }} events checked.</p>
+  {% else %}
+    <p><span class="badge bad">Custody chain verification failed</span> {{ data.custody_verification.errors | join("; ") }}</p>
+  {% endif %}
+
+  <h2>8. File identification findings</h2>
+  <table>
+    <thead><tr><th>Evidence</th><th>Extension</th><th>Detected format</th><th>MIME type</th><th>SHA-256</th></tr></thead>
+    <tbody>
+    {% for item in data.evidence %}
+      <tr>
+        <td class="mono">{{ item.evidence_number }}</td>
+        <td>{{ item.extension or "(none)" }}</td>
+        <td>{{ item.detected_format }}</td>
+        <td>{{ item.mime_type }}</td>
+        <td class="mono">{{ item.sha256 }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted">Identification uses a documented signature table. Unknown or mismatched formats are
+  reported as such and are never executed or opened automatically.</p>
+
+  {% if data.include_metadata %}
+  <h2>9. Metadata findings</h2>
+  {% for item in data.evidence %}
+    <div class="evidence-card">
+      <h3>{{ item.evidence_number }} — {{ item.original_filename }}</h3>
+      {% if item.analysis_issues %}
+        <div class="callout warn small">
+          <strong>Analysis issues recorded for this item:</strong>
+          <ul>{% for issue in item.analysis_issues %}<li>{{ issue.value }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+      {% for category, rows in item.metadata.items() %}
+        {% if category != "identification" %}
+        <h4>{{ category }}</h4>
+        <table>
+          <thead><tr><th style="width:30%">Field</th><th>Value</th><th style="width:20%">Source</th></tr></thead>
+          <tbody>
+          {% for row in rows %}
+            <tr><td>{{ row.key }}</td><td>{{ row.value }}</td><td class="small">{{ row.source }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if data.include_timeline %}
+  <h2>10. Timeline findings</h2>
+  <p class="small muted">Times are shown in UTC plus the selected display timezone. "Quality" distinguishes
+  timezone-aware values from naive values and date-only values. Pattern-derived timestamps are low confidence.</p>
+  <table>
+    <thead><tr><th>UTC</th><th>Original value</th><th>Quality</th><th>Category</th><th>Description</th><th>Source</th><th>Confidence</th></tr></thead>
+    <tbody>
+    {% for event in data.timeline %}
+      <tr>
+        <td class="mono">{{ event.timestamp_utc }}</td>
+        <td class="mono">{{ event.original_timestamp }}</td>
+        <td>{{ event.timestamp_quality }}</td>
+        <td>{{ event.category }}</td>
+        <td>{{ event.description }}</td>
+        <td>{{ event.source }}</td>
+        <td>{{ event.confidence }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7">No timeline events were generated for the selected evidence.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if data.include_duplicates %}
+  <h2>11. Duplicate analysis</h2>
+  <p>Duplicate detection groups evidence by identical SHA-256. Identical bytes do not prove identical
+  provenance, and ForensiX never deletes duplicate files automatically.</p>
+  <table>
+    <thead><tr><th>SHA-256</th><th>Size</th><th>Copies</th><th>Evidence items</th></tr></thead>
+    <tbody>
+    {% for group in data.duplicates %}
+      <tr>
+        <td class="mono">{{ group.sha256 }}</td>
+        <td>{{ group.size }}</td>
+        <td>{{ group.count }}</td>
+        <td>{% for entry in group["items"] %}{{ entry.evidence_number }} — {{ entry.filename }}<br>{% endfor %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">No duplicate content groups were found for the selected evidence.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if data.include_custody %}
+  <h2>12. Chain of custody</h2>
+  <p class="small">Hash-chained events, oldest first. Each event hash covers its own canonical fields plus the
+  previous event hash. A local database is not tamper-proof; this mechanism detects modification of stored
+  events but cannot prevent an administrator from altering the system.</p>
+  <table>
+    <thead><tr><th>#</th><th>Occurred (UTC)</th><th>Event</th><th>Description</th><th>Operator</th><th>Event hash (short)</th></tr></thead>
+    <tbody>
+    {% for event in data.custody %}
+      <tr>
+        <td>{{ event.event_id }}</td>
+        <td class="mono">{{ event.occurred_at_utc }}</td>
+        <td>{{ event.event_type }}</td>
+        <td>{{ event.description }}</td>
+        <td>{{ event.operator }}</td>
+        <td class="mono">{{ event.event_hash[:24] }}…</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if data.include_notes %}
+  <h2>13. Analyst observations and notes</h2>
+  <p class="small muted">The following entries are analyst-authored. They are interpretations, hypotheses or
+  conclusions and are not automatically extracted facts.</p>
+  {% for owner, note_list in data.notes.items() %}
+    {% for note in note_list %}
+      <div class="evidence-card">
+        <h3>{{ note.title }}</h3>
+        <p class="small muted">{{ note.category }} · {{ note.author or "unattributed" }} · {{ note.created_at_utc }}
+        {% if owner != "case" %}· evidence {{ owner }}{% endif %}</p>
+        <p>{{ note.description }}</p>
+        {% if note.references %}<p class="small"><strong>References:</strong> {{ note.references }}</p>{% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No report-eligible analyst notes were recorded.</p>
+  {% endfor %}
+  {% endif %}
+
+  <h2>14. Limitations</h2>
+  <ul>
+    {% for limitation in data.limitations %}<li>{{ limitation }}</li>{% endfor %}
+  </ul>
+
+  <h2>15. Technical environment</h2>
+  <div class="kv"><span class="k">Application</span><span class="v">{{ data.app.name }} {{ data.app.version }} ({{ data.app.release_date }})</span></div>
+  <div class="kv"><span class="k">Python</span><span class="v">{{ data.app.python }}</span></div>
+  <div class="kv"><span class="k">Operating system</span><span class="v">{{ data.app.platform }}</span></div>
+  <div class="kv"><span class="k">Database</span><span class="v">SQLite (local, foreign keys enforced)</span></div>
+  <div class="kv"><span class="k">Display timezone</span><span class="v">{{ data.timezone }}</span></div>
+
+  <h2>16. Conclusion</h2>
+  <p>{{ data.conclusion_text or "No analyst conclusion was entered for this report. The observations above are provided without an interpretive conclusion." }}</p>
+
+  <h2>17. Appendices</h2>
+  <h3>Appendix A — Analysis jobs</h3>
+  <table>
+    <thead><tr><th>Type</th><th>Status</th><th>Started (UTC)</th><th>Completed (UTC)</th><th>Error</th></tr></thead>
+    <tbody>
+    {% for job in data.analysis_jobs %}
+      <tr><td>{{ job.job_type }}</td><td>{{ job.status }}</td><td class="mono">{{ job.started_at_utc or "—" }}</td>
+      <td class="mono">{{ job.completed_at_utc or "—" }}</td><td>{{ job.error or "—" }}</td></tr>
+    {% else %}
+      <tr><td colspan="5">No analysis jobs were recorded.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if data.include_manifest %}
+  <h3>Appendix B — SHA-256 hash manifest</h3>
+  <pre>{% for line in manifest %}{{ line }}
+{% endfor %}</pre>
+  {% endif %}
+
+  <h3>Appendix C — Audit chain status</h3>
+  <p>{% if data.audit_verification.valid %}<span class="badge good">Audit hash chain verified</span>
+  {{ data.audit_verification.checked }} audit events checked.{% else %}
+  <span class="badge bad">Audit chain verification failed</span>
+  {{ data.audit_verification.errors | join("; ") }}{% endif %}</p>
+
+  <div class="footer">
+    <strong>{{ data.disclaimer }}</strong><br>
+    Report generated {{ data.generated_at_utc }} UTC by {{ data.app.name }} v{{ data.app.version }}.
+    Report reference {{ data.report_reference }}. Evidence numbers and hash values refer to records held in the
+    local ForensiX case database.
+  </div>
+</div>
+</body>
+</html>
+{% endautoescape %}

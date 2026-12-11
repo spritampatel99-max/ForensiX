@@ -1,0 +1,116 @@
+{
+  "manifest_version": 1,
+  "generated_at_utc": "2026-12-11T13:34:30+00:00",
+  "application": {
+    "name": "ForensiX",
+    "version": "1.0.0",
+    "release_date": "2026-12-11",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "case_number": "FX-DEMO-2026-001",
+  "case_title": "DEMONSTRATION — Harbour Logistics Workstation Review",
+  "report_reference": "FX-RPT-20261211-190430-910",
+  "note": "A matching digest proves that observed byte sequences are identical. It does not prove origin, ownership, authenticity or complete history.",
+  "evidence": [
+    {
+      "evidence_number": "EVD-0001",
+      "filename": "demo_photo_exif.jpg",
+      "size_bytes": 108766,
+      "sha256": "90935674e06c865e0b07a7f8c9b9dacf86049c91bfee97c41101b9c5fc5ac34e",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0002",
+      "filename": "demo_graphic_no_exif.png",
+      "size_bytes": 1642,
+      "sha256": "390b93c43f6f28c8e5d6c794f6167f6f15c202b26eb1a90207b4e5ff54ddfdc1",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0003",
+      "filename": "demo_handover.pdf",
+      "size_bytes": 2457,
+      "sha256": "057afb4ae20ba0e543691a0c0bea2810d135ee97334eef1519b9fe7eda017ace",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0004",
+      "filename": "demo_incident_notes.txt",
+      "size_bytes": 505,
+      "sha256": "92472bd03fab42eae93daf24d545d5d8971ed0ee9083e23946e59afd59c43270",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0005",
+      "filename": "demo_activity.csv",
+      "size_bytes": 235,
+      "sha256": "a0a677cdc73fdbcf63730f3eb50a5437dda4f494c97415fb3397b43a4dd22238",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0006",
+      "filename": "demo_events.json",
+      "size_bytes": 602,
+      "sha256": "df7bb5111b96a5830e7b63917539cf99885ed6ab7d5ed986a44ded3df3ce4f17",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0007",
+      "filename": "demo_handover.eml",
+      "size_bytes": 1178,
+      "sha256": "cbc5f81684707a784dc45cf98b43f8bea7fd644dc4812afd24b3e53703f251a6",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0008",
+      "filename": "demo_archive.zip",
+      "size_bytes": 553,
+      "sha256": "a910e732022bdb1b76219ac7eefb500f9cf1e22b861429b740f85a832c9dc16a",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0009",
+      "filename": "demo_records.sqlite",
+      "size_bytes": 12288,
+      "sha256": "003cfb60491f9dfd4f4a4f8d9fe8de85cc1db77c86434dd399500509f4311474",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0010",
+      "filename": "demo_not_really_a_pdf.pdf",
+      "size_bytes": 150,
+      "sha256": "4adc186414e30f8f8a025422ebaf3262ffc9ca000237ad4f9147b4ad7188e011",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    },
+    {
+      "evidence_number": "EVD-0011",
+      "filename": "demo_incident_notes_copy.txt",
+      "size_bytes": 505,
+      "sha256": "92472bd03fab42eae93daf24d545d5d8971ed0ee9083e23946e59afd59c43270",
+      "sha512": null,
+      "verification_status": "Verified",
+      "imported_at_utc": "2026-12-11T13:34:28+00:00"
+    }
+  ]
+}

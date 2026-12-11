@@ -1,0 +1,5 @@
+timestamp,user,action,result
+2026-03-14T09:26:53Z,demo.analyst,logon,success
+2026-03-14T09:31:10Z,demo.analyst,archive_create,warning
+2026-03-14T09:42:05Z,demo.service,backup,error
+2026-03-14T10:02:44Z,demo.analyst,export,success
