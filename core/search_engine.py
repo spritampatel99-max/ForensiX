@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import or_, select
+import re
+
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
 from database.models import Case, Evidence, InvestigationNote, MetadataRecord, TimelineEvent
@@ -31,6 +33,33 @@ class SearchResults:
     @property
     def total(self) -> int:
         return len(self.hits)
+
+
+def _fts_evidence(session: Session, query_text: str, *, case_id: str | None, include_demo: bool, limit: int) -> list[Evidence]:
+    """FTS5 token-prefix search over evidence columns; [] if FTS unavailable."""
+    tokens = [t for t in re.findall(r"[A-Za-z0-9_]+", query_text.lower()) if len(t) >= 2]
+    if not tokens:
+        return []
+    match = " OR ".join(f'"{t}"*' for t in tokens)
+    try:
+        stmt = text(
+            "SELECT e.id FROM evidence_fts f JOIN evidence e ON e.rowid = f.rowid "
+            "WHERE evidence_fts MATCH :match "
+            + ("AND e.case_id = :case_id " if case_id else "")
+            + ("" if include_demo else "AND e.is_demo = 0 ")
+            + "LIMIT :limit"
+        )
+        params: dict[str, Any] = {"match": match, "limit": limit}
+        if case_id:
+            params["case_id"] = case_id
+        ids = [row[0] for row in session.execute(stmt, params).all()]
+    except Exception:
+        return []
+    if not ids:
+        return []
+    items = list(session.scalars(select(Evidence).where(Evidence.id.in_(ids))))
+    order = {eid: i for i, eid in enumerate(ids)}
+    return sorted(items, key=lambda e: order.get(e.id, 9999))
 
 
 def search_all(
@@ -90,13 +119,32 @@ def search_all(
         evidence_query = evidence_query.where(Evidence.case_id == case_id)
     if not include_demo:
         evidence_query = evidence_query.where(Evidence.is_demo.is_(False))
+    seen_evidence: set[str] = set()
     for evidence in session.scalars(evidence_query.limit(limit_per_category)):
+        seen_evidence.add(evidence.id)
         results.hits.append(
             SearchHit(
                 category="Evidence",
                 identifier=evidence.evidence_number,
                 title=evidence.original_filename,
                 subtitle=f"{evidence.detected_format} · {evidence.size_bytes} bytes · {evidence.verification_status}",
+                case_id=evidence.case_id,
+                evidence_id=evidence.id,
+                detail=evidence.sha256,
+            )
+        )
+    # FTS5 supplement: token-prefix matches the ILIKE substring pass can miss
+    # (e.g. multi-word queries), de-duplicated against hits above.
+    for evidence in _fts_evidence(session, text, case_id=case_id, include_demo=include_demo, limit=limit_per_category):
+        if evidence.id in seen_evidence:
+            continue
+        seen_evidence.add(evidence.id)
+        results.hits.append(
+            SearchHit(
+                category="Evidence",
+                identifier=evidence.evidence_number,
+                title=evidence.original_filename,
+                subtitle=f"{evidence.detected_format} · {evidence.size_bytes} bytes · {evidence.verification_status} · FTS5",
                 case_id=evidence.case_id,
                 evidence_id=evidence.id,
                 detail=evidence.sha256,

@@ -190,7 +190,7 @@ def render() -> None:
             daily = frame.groupby("date").sum().reset_index()
             fig = px.bar(daily, x="date", y="count", labels={"date": "", "count": "Imports"})
             fig.update_traces(marker_color="#38bdf8", marker_line_width=0)
-            st.plotly_chart(_style(fig), use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(_style(fig), width='stretch', config={"displayModeBar": False})
         else:
             theme.empty_state("No imports yet", "Import evidence to populate this chart.", "⬇")
         st.markdown("</div>", unsafe_allow_html=True)
@@ -219,7 +219,7 @@ def render() -> None:
                 )
             )
             fig.update_layout(showlegend=False, height=260, margin=dict(l=8, r=8, t=8, b=8), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#b9cede", size=12))
-            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig, width='stretch', config={"displayModeBar": False})
         else:
             theme.empty_state("No evidence", "Integrity results appear after import.", "✓")
         st.markdown("</div>", unsafe_allow_html=True)
@@ -235,7 +235,7 @@ def render() -> None:
             fig.update_yaxes(categoryorder="total ascending")
             st.plotly_chart(
                 _style(fig, 250).update_layout(margin=dict(l=6, r=8, t=6, b=6), yaxis_title=""),
-                use_container_width=True,
+                width='stretch',
                 config={"displayModeBar": False},
             )
         else:
@@ -255,7 +255,7 @@ def render() -> None:
             )
             st.plotly_chart(
                 _style(fig, 250).update_layout(margin=dict(l=6, r=8, t=6, b=6), xaxis_title="", yaxis_title=""),
-                use_container_width=True,
+                width='stretch',
                 config={"displayModeBar": False},
             )
         else:
@@ -282,7 +282,7 @@ def render() -> None:
             fig = go.Figure(go.Bar(x=labels, y=buckets, marker_color="#0ea5e9"))
             st.plotly_chart(
                 _style(fig, 250).update_layout(margin=dict(l=6, r=8, t=6, b=6), xaxis_title="", yaxis_title=""),
-                use_container_width=True,
+                width='stretch',
                 config={"displayModeBar": False},
             )
         else:
@@ -303,7 +303,7 @@ def render() -> None:
                     "Demo": "yes" if event["is_demo"] else "",
                 }
             )
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True, height=330)
+        st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True, height=330)
     else:
         theme.empty_state("No activity yet", "Create a case or import evidence to begin.", "◷")
     st.markdown("</div>", unsafe_allow_html=True)

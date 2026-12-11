@@ -22,7 +22,7 @@ def render() -> None:
         grouped = grouped_metadata(session, evidence_id) if evidence else {}
     st.markdown(f"### {title}")
     cols = st.columns(2)
-    if cols[0].button("Run / refresh analysis", type="primary", use_container_width=True):
+    if cols[0].button("Run / refresh analysis", type="primary", width='stretch'):
         with st.spinner("Extracting metadata (read-only)…"):
             with db.session_scope() as session:
                 summary = analyze_evidence(session, evidence_id, operator=common.operator())
@@ -37,14 +37,14 @@ def render() -> None:
         for r in records:
             flat.append({"Category":cat,"Field":r.key,"Value":r.value,"Source":r.source,"Note":r.note})
     if flat:
-        cols[1].download_button("Export metadata JSON", data=json.dumps(grouped_metadata_json(grouped), indent=2, ensure_ascii=False), file_name="metadata.json", mime="application/json", use_container_width=True)
+        cols[1].download_button("Export metadata JSON", data=json.dumps(grouped_metadata_json(grouped), indent=2, ensure_ascii=False), file_name="metadata.json", mime="application/json", width='stretch')
         cols[1].download_button("Export metadata CSV", data=pd.DataFrame(flat).to_csv(index=False).encode("utf-8-sig"), file_name="metadata.csv", mime="text/csv")
         # GPS warning
         if any("gps" in r.key.lower() or "latitude" in r.key.lower() for recs in grouped.values() for r in recs):
             st.warning("GPS location metadata is present. Review before including it in an exported report.")
         for cat, records in grouped.items():
             with st.expander(f"{cat.replace('_',' ').title()} ({len(records)})", expanded=(cat in ("general","image","pdf"))):
-                st.dataframe(pd.DataFrame([{"Field":r.key,"Value":r.value,"Source":r.source,"Note":r.note} for r in records]), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame([{"Field":r.key,"Value":r.value,"Source":r.source,"Note":r.note} for r in records]), width='stretch', hide_index=True)
     else:
         theme.empty_state("No metadata yet", "Run analysis to extract metadata from the stored copy.", "⌕")
 

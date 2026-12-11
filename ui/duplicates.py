@@ -25,5 +25,5 @@ def render() -> None:
             for item in g.items:
                 st.write(f"- **{item.evidence_number}** {item.original_filename} — source: `{item.source_path}`")
     c1,c2=st.columns(2)
-    c1.download_button("Export duplicates CSV", data=export_duplicates_csv(groups).encode("utf-8-sig"), file_name="duplicates.csv", mime="text/csv", use_container_width=True)
-    c2.download_button("Export duplicates JSON", data=export_duplicates_json(groups), file_name="duplicates.json", mime="application/json", use_container_width=True)
+    c1.download_button("Export duplicates CSV", data=export_duplicates_csv(groups).encode("utf-8-sig"), file_name="duplicates.csv", mime="text/csv", width='stretch')
+    c2.download_button("Export duplicates JSON", data=export_duplicates_json(groups), file_name="duplicates.json", mime="application/json", width='stretch')

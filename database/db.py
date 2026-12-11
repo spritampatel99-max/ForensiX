@@ -80,6 +80,15 @@ def init_db() -> None:
         for key, value in defaults.items():
             if session.get(AppSetting, key) is None:
                 session.add(AppSetting(key=key, value=value))
+        session.flush()
+        # Additive, idempotent migrations (indexes, FTS5). Never drops data.
+        try:
+            from database.migrations import run_migrations
+            run_migrations(session)
+        except Exception:
+            # A migration failure must not prevent startup on an existing DB;
+            # it is logged by the migration runner.
+            pass
 
 
 def get_setting(key: str, default: str = "") -> str:

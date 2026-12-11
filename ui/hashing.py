@@ -63,7 +63,7 @@ def _display_hash_results() -> None:
         return
     st.markdown("#### Results")
     frame = pd.DataFrame(rows)
-    st.dataframe(frame, use_container_width=True, hide_index=True)
+    st.dataframe(frame, width='stretch', hide_index=True)
     mismatches = frame[frame["Recorded SHA-256 match"] == "MISMATCH"] if "Recorded SHA-256 match" in frame else pd.DataFrame()
     if not mismatches.empty:
         st.error("At least one stored copy does not match its recorded SHA-256. Do not treat those copies as verified.")
@@ -155,7 +155,7 @@ def render() -> None:
                     st.error(f"{outcome.status}: {outcome.error}")
             elif target.is_dir():
                 with st.spinner("Hashing folder contents (streaming, no symlinks followed)…"):
-                    results = folder_manifest(target, algorithms)
+                    results = folder_manifest(target, algorithms, workers=4)
                 ok = [item for item in results if item.ok]
                 st.success(f"Hashed {len(ok)}/{len(results)} files under {target}.")
                 rows = [
@@ -168,7 +168,7 @@ def render() -> None:
                     for item in results
                 ]
                 frame = pd.DataFrame(rows)
-                st.dataframe(frame, use_container_width=True, hide_index=True)
+                st.dataframe(frame, width='stretch', hide_index=True)
                 st.download_button(
                     "Download folder manifest (.sha256)",
                     data=manifest_text(results, algorithms[0]),
@@ -236,7 +236,7 @@ def render() -> None:
             }
             for algorithm in ("sha256", "sha512", "sha1", "md5")
         ]
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True)
         st.markdown(
             """
 **How ForensiX hashes evidence**

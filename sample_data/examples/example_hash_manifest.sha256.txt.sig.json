@@ -1,0 +1,8 @@
+{
+  "file": "FX-DEMO-2026-001_full_case_20261211_192749_manifest.sha256.txt",
+  "sha256": "ab62717d53180bbeef9ae9b9715c9dd6566b3dcf5e6afccd6b9c0e9f3ba923f7",
+  "hmac_sha256": "20ce9cc0daf2c08c0c371cb9a33a882b0c2cf08a733f79974f9e1069708c47c8",
+  "key_fingerprint": "3adbae9d72e86c09",
+  "signed_at_utc": "2026-12-11T13:57:50+00:00",
+  "algorithm": "HMAC-SHA256 (local installation key; not a qualified e-signature)"
+}

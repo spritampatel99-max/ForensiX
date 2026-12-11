@@ -89,7 +89,7 @@ def _import_with_progress(case_id: str, paths: list[Path], acquisition_note: str
             for item in result.evidence
         ]
         if rows:
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True)
         st.session_state.pending_import = None
         st.session_state.last_imported_ids = [item.id for item in result.evidence]
     except Exception as exc:
@@ -197,14 +197,14 @@ def _import_tab(case: dict) -> None:
             value="File-level import. Source files were opened read-only.",
         )
         col_a, col_b = st.columns([1, 1])
-        if col_a.button("Cancel import", use_container_width=True):
+        if col_a.button("Cancel import", width='stretch'):
             st.session_state.pending_import = None
             st.rerun()
         if col_b.button(
             "Import evidence",
             type="primary",
             disabled=not confirmed or preview["count"] == 0,
-            use_container_width=True,
+            width='stretch',
         ):
             _import_with_progress(case["id"], [Path(path) for path in pending["paths"]], note)
 
@@ -214,14 +214,26 @@ def _inventory_tab(case: dict) -> None:
     search = filters[0].text_input("Search evidence", placeholder="Filename, evidence number, SHA-256, path, tag")
     verification = filters[1].selectbox("Verification", ["All"] + config.VERIFICATION_STATUSES)
     extension_filter = ["All"]
+    page_cols = st.columns([1, 1, 2])
+    page_size = page_cols[0].selectbox("Page size", [25, 50, 100, 500], index=2, key="inv_page_size")
+    page_no = page_cols[1].number_input("Page", min_value=1, value=1, step=1, key="inv_page")
     with db.session_scope() as session:
+        total_items = evidence_manager.count_evidence(
+            session, case_id=case["id"], search=search, include_demo=common.include_demo()
+        )
         items = evidence_manager.list_evidence(
             session,
             case_id=case["id"],
             search=search,
             verification=None if verification == "All" else verification,
             include_demo=common.include_demo(),
+            limit=int(page_size),
+            offset=int((page_no - 1) * page_size),
         )
+    page_cols[2].caption(
+        f"Showing DB page {int(page_no)} ({int(page_size)} per page) · {total_items} matching item(s) total "
+        "(extension filter applies within the page)."
+    )
     extensions = sorted({item.extension or "(none)" for item in items})
     if extensions:
         extension_filter = st.selectbox("Extension", ["All"] + extensions, key="evidence_extension_filter")
@@ -245,7 +257,7 @@ def _inventory_tab(case: dict) -> None:
         }
         for item in items
     ]
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True, height=min(520, 60 + len(rows) * 33))
+    st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True, height=min(520, 60 + len(rows) * 33))
     st.caption(f"{len(items)} evidence item(s). Open an item in the Evidence detail tab for metadata and actions.")
 
     labels = {
@@ -253,22 +265,30 @@ def _inventory_tab(case: dict) -> None:
     }
     chosen = st.selectbox("Open evidence item", list(labels.keys()), key="inventory_open")
     col1, col2, col3, col4 = st.columns(4)
-    if col1.button("Open detail", use_container_width=True):
+    if col1.button("Open detail", width='stretch'):
         st.session_state.selected_evidence_id = labels[chosen]
         st.session_state.evidence_detail_hint = "Open the Evidence detail tab."
         st.toast("Evidence selected. Use the Evidence detail tab.")
-    if col2.button("Re-verify selected", use_container_width=True):
+    if col2.button("Re-verify selected", width='stretch'):
         _verify_ids([labels[chosen]])
-    if col3.button("Analyze selected", use_container_width=True):
+    if col3.button("Analyze selected", width='stretch'):
         _analyze_ids([labels[chosen]])
-    if col4.button("Verify whole case", use_container_width=True):
+    if col4.button("Verify whole case", width='stretch'):
         _verify_ids([item.id for item in items])
 
     st.divider()
     st.markdown("##### Case-wide analysis")
     st.caption("Extraction is read-only and replaces previous tool-generated metadata for each item.")
-    if st.button("Run metadata extraction for all evidence in this case", type="primary"):
+    bg_cols = st.columns(2)
+    if bg_cols[0].button("Run metadata extraction for all evidence in this case", type="primary", width='stretch'):
         _analyze_ids([item.id for item in items])
+    if bg_cols[1].button("Run in background (this page)", width='stretch'):
+        from core.job_runner import submit_analysis
+
+        handle = submit_analysis([item.id for item in items], operator=common.operator())
+        st.session_state.background_job_id = handle.job_id
+        st.success(f"Background analysis job {handle.job_id[:8]} queued. Track/cancel it in Settings → Background jobs.")
+        st.rerun()
 
 
 def _verify_ids(ids: list[str]) -> None:
@@ -433,11 +453,11 @@ def _detail_tab(case: dict) -> None:
         st.caption("Timestamp semantics differ across operating systems and filesystems.")
 
     actions = st.columns(5)
-    if actions[0].button("Re-verify integrity", use_container_width=True):
+    if actions[0].button("Re-verify integrity", width='stretch'):
         _verify_ids([record["id"]])
-    if actions[1].button("Run / refresh analysis", use_container_width=True):
+    if actions[1].button("Run / refresh analysis", width='stretch'):
         _analyze_ids([record["id"]])
-    if actions[2].button("Open safe viewer", use_container_width=True):
+    if actions[2].button("Open safe viewer", width='stretch'):
         st.session_state.selected_evidence_id = record["id"]
         st.session_state.nav_page = "Evidence Manager"
         st.toast("Use the Safe viewer tab.")
@@ -447,10 +467,10 @@ def _detail_tab(case: dict) -> None:
             data=json.dumps(record["metadata"], indent=2, ensure_ascii=False),
             file_name=f"{record['number']}_metadata.json",
             mime="application/json",
-            use_container_width=True,
+            width='stretch',
         )
     with actions[4]:
-        if st.button("Prepare evidence copy", use_container_width=True, disabled=record["size"] > MAX_DOWNLOAD_BYTES):
+        if st.button("Prepare evidence copy", width='stretch', disabled=record["size"] > MAX_DOWNLOAD_BYTES):
             st.session_state.evidence_download_id = record["id"]
             st.toast("Evidence copy prepared below (audit event recorded after download is initiated).")
 
@@ -479,6 +499,31 @@ def _detail_tab(case: dict) -> None:
         if record["acquisition_notes"]:
             st.caption(record["acquisition_notes"])
 
+    with st.expander("Encrypt a copy (AES-GCM vault derivative)"):
+        st.caption(
+            "Creates a new encrypted derivative beside the vault copy using a password you supply "
+            "(never stored). The original/vault copy is never encrypted in place. Decryption re-verifies SHA-256."
+        )
+        pw = st.text_input("Encryption password (min 12 characters)", type="password", key="vault_pw")
+        if st.button("Encrypt stored copy", key="encrypt_evidence"):
+            try:
+                from core.vault_crypto import VaultCryptoError, decrypt_file, encrypt_file
+
+                enc_path = Path(config.EXTRACTED_DIR) / case["id"] / f"{record['number']}_{record['filename']}.fxenc"
+                encrypt_file(record["stored_path"], enc_path, pw)
+                probe = Path(config.EXTRACTED_DIR) / case["id"] / f"{record['number']}_decrypt_probe.bin"
+                decrypt_file(enc_path, probe, pw)
+                probe_hash = hash_file(probe, ("sha256",)).digest("sha256")
+                probe.unlink(missing_ok=True)
+                if probe_hash == record["sha256"]:
+                    st.success(f"Encrypted copy verified (decrypt → SHA-256 match): {enc_path.name}")
+                else:
+                    st.error("Round-trip verification FAILED — do not rely on the encrypted copy.")
+            except VaultCryptoError as exc:
+                st.error(str(exc))
+            except Exception as exc:
+                st.error(f"Encryption failed: {exc}")
+
     with st.expander("Edit description, tags and acquisition notes"):
         with st.form("evidence_edit_form"):
             description = st.text_area("Description", value=record["description"], height=70)
@@ -503,7 +548,7 @@ def _detail_tab(case: dict) -> None:
             with tab:
                 st.dataframe(
                     pd.DataFrame(record["metadata"][category]),
-                    use_container_width=True,
+                    width='stretch',
                     hide_index=True,
                     height=min(420, 70 + len(record["metadata"][category]) * 34),
                 )
@@ -512,13 +557,13 @@ def _detail_tab(case: dict) -> None:
 
     st.markdown("#### Hash history")
     if record["hashes"]:
-        st.dataframe(pd.DataFrame(record["hashes"]), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(record["hashes"]), width='stretch', hide_index=True)
     else:
         st.caption("No hash history recorded.")
 
     st.markdown("#### Custody events for this item")
     if record["custody"]:
-        st.dataframe(pd.DataFrame(record["custody"]), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(record["custody"]), width='stretch', hide_index=True)
     else:
         st.caption("No custody events recorded for this item.")
 
@@ -559,7 +604,7 @@ def _pdf_preview(stored_path: Path) -> None:
         for index in range(pages):
             page = document.load_page(index)
             pixmap = page.get_pixmap(dpi=110)
-            st.image(pixmap.tobytes("png"), caption=f"Page {index + 1} of {document.page_count}", use_container_width=True)
+            st.image(pixmap.tobytes("png"), caption=f"Page {index + 1} of {document.page_count}", width='stretch')
         document.close()
         st.caption("Preview rendered read-only from the vault copy. PDF actions and scripts were not executed.")
     except Exception as exc:
@@ -591,7 +636,7 @@ def _safe_viewer(case: dict) -> None:
 
     if extension in IMAGE_EXTENSIONS:
         try:
-            st.image(str(path), use_container_width=True)
+            st.image(str(path), width='stretch')
             st.caption("Image decoded for display only; original file was not modified.")
         except Exception as exc:
             st.error(f"Image could not be decoded: {exc}")
@@ -604,7 +649,7 @@ def _safe_viewer(case: dict) -> None:
         if fields:
             st.dataframe(
                 pd.DataFrame([{"Header": field.key, "Value": field.value} for field in fields]),
-                use_container_width=True,
+                width='stretch',
                 hide_index=True,
             )
         for warning in output.warnings:
@@ -628,7 +673,7 @@ def _safe_viewer(case: dict) -> None:
         for warning in output.warnings:
             st.warning(warning)
         if output.entries:
-            st.dataframe(pd.DataFrame(output.entries), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(output.entries), width='stretch', hide_index=True)
         else:
             st.caption("No archive entries were listed.")
     elif extension in {".sqlite", ".sqlite3", ".db", ".db3"}:
@@ -641,7 +686,7 @@ def _safe_viewer(case: dict) -> None:
                 preview = table_preview(path, chosen)
                 st.dataframe(
                     pd.DataFrame(preview["rows"], columns=preview["columns"]),
-                    use_container_width=True,
+                    width='stretch',
                     hide_index=True,
                 )
                 st.caption("Read-only preview with LIMIT. Arbitrary SQL is not accepted.")
@@ -658,7 +703,7 @@ def _safe_viewer(case: dict) -> None:
             if extension in {".csv", ".tsv"}:
                 try:
                     frame = pd.read_csv(path, nrows=500, sep=None, engine="python")
-                    st.dataframe(frame, use_container_width=True)
+                    st.dataframe(frame, width='stretch')
                 except Exception:
                     st.code(text[:100000], language=None)
             elif extension == ".json":

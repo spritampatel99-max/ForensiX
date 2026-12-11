@@ -14,7 +14,7 @@ from pathlib import Path
 
 APP_NAME = "ForensiX"
 APP_SUBTITLE = "Digital Forensics Investigation Toolkit"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RELEASE_DATE = "2026-12-11"
 
 # ---------------------------------------------------------------------------

@@ -18,4 +18,7 @@ Windows one-click: `scripts\run_tests.bat`. Tests run against a **temporary** st
 | `test_reports.py` | PDF/HTML/JSON/CSV generation, hash presence, escaping, manifest bundle |
 | `test_security.py` | Path traversal blocked, ZIP traversal flagged (not extracted), SQLite preview rejects injected SQL, CSV formula escaping |
 
-Latest verified run: **28 passed** (see README/PR). Coverage is reported by pytest-cov when run; no percentage is claimed without running it.
+| `test_upgrades.py` | LNK/Prefetch/hive/EVTX parsers, signing+anchoring, vault crypto round-trip, parallel hashing order, FTS search, pagination, background jobs |
+| `test_nvidia_ai.py` | NVIDIA client with mocked HTTP (request shape, error mapping, context contains no file contents) |
+
+Latest verified run: **45 passed**. CI runs the same suite on GitHub Actions (`.github/workflows/ci.yml`).

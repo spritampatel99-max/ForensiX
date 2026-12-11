@@ -50,5 +50,17 @@ Reports & Exports → choose scope (full case, selected evidence, metadata/timel
 ## Search
 Search page searches case/evidence/metadata/note/timeline text with a per-category hit count. Scope to the active case or all cases.
 
+## Windows artefacts
+Importing `.lnk`, `.pf`, `.evtx` or a registry hive (SYSTEM/SOFTWARE/…) automatically runs the Windows analyser: LNK target path + StringData, Prefetch exe name/run count/last-run (compressed Win10+ payloads are flagged, not silently skipped), EVTX EventIDs/channels/timestamps (first 250 sampled), hive key names + last-write times (Low confidence scan). Their timestamps flow into the Timeline.
+
+## Background jobs & pagination
+Evidence → Inventory offers paginated results (page size/page controls, DB-level) and **Run in background** for case-wide extraction. Track or cancel jobs in Settings → Background jobs. Folder hashing in the Hashing Laboratory runs 4-way parallel with stable manifest order.
+
+## Signing, anchoring & encryption
+Generated hash manifests ship with HMAC `.sig.json` sidecars (local key; set `FORENSIX_SIGNING_KEY` to control it). Settings lets you download a signed **audit anchor** (custody/audit head hashes) to store outside ForensiX. Evidence detail → *Encrypt a copy* creates an AES-GCM (PBKDF2) encrypted derivative and round-trip-verifies its SHA-256; the vault original is never encrypted in place.
+
+## AI Help (NVIDIA, optional)
+Sidebar → **AI Help (NVIDIA)**. Set `FORENSIX_NVIDIA_API_KEY` (free key from build.nvidia.com) or paste a session-only key. Click **Ask** and only your question (+ optional case title/status/counts) is sent — never evidence contents, bytes or paths. Test connection diagnoses 401/403/404/429. Everything works offline without it.
+
 ## Settings
-Operator name, organisation, display timezone, demo-data toggle, storage sizes, one-click SQLite backup, audit/custody chain status, and demo-data generation/removal (demo only — real data untouched).
+Operator name, organisation, display timezone, demo-data toggle, storage sizes, one-click SQLite backup, audit/custody chain status, audit anchoring, background jobs, and demo-data generation/removal (demo only — real data untouched).

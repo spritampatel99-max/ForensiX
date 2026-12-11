@@ -9,6 +9,8 @@ PyMuPDF>=1.24,<2.0
 reportlab>=4.2,<5.0
 Jinja2>=3.1,<4.0
 pydantic>=2.7,<3.0
+python-evtx>=0.8,<1.0
+cryptography>=43,<47
 
 # Testing
 pytest>=8.2,<9.0

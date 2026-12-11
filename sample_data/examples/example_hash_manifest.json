@@ -1,16 +1,16 @@
 {
   "manifest_version": 1,
-  "generated_at_utc": "2026-12-11T13:34:30+00:00",
+  "generated_at_utc": "2026-12-11T13:57:49+00:00",
   "application": {
     "name": "ForensiX",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "release_date": "2026-12-11",
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26300-SP0"
   },
   "case_number": "FX-DEMO-2026-001",
   "case_title": "DEMONSTRATION — Harbour Logistics Workstation Review",
-  "report_reference": "FX-RPT-20261211-190430-910",
+  "report_reference": "FX-RPT-20261211-192749-593",
   "note": "A matching digest proves that observed byte sequences are identical. It does not prove origin, ownership, authenticity or complete history.",
   "evidence": [
     {

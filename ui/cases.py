@@ -29,7 +29,7 @@ def _case_table(rows: list[dict]) -> None:
     frame = pd.DataFrame(rows)
     st.dataframe(
         frame,
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
         height=min(560, 60 + len(frame) * 32),
         column_config={
@@ -213,7 +213,7 @@ def render() -> None:
 
             st.markdown("#### Evidence in this case")
             if evidence_rows:
-                st.dataframe(pd.DataFrame(evidence_rows), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(evidence_rows), width='stretch', hide_index=True)
             else:
                 st.info("No evidence has been imported yet. Open Evidence Manager to import files.")
 
@@ -282,10 +282,10 @@ def render() -> None:
                 data=json.dumps(export_payload, indent=2, ensure_ascii=False),
                 file_name=f"{case['case_number']}_case.json",
                 mime="application/json",
-                use_container_width=True,
+                width='stretch',
             )
         with actions[1]:
-            if st.button("Archive case", use_container_width=True, disabled=detail["status"] == "Archived"):
+            if st.button("Archive case", width='stretch', disabled=detail["status"] == "Archived"):
                 with db.session_scope() as session:
                     case_manager.archive_case(session, case["id"], operator=common.operator())
                 common.queue_flash("success", "Case archived. Records and evidence remain stored.")

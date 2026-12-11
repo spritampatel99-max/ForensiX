@@ -63,9 +63,23 @@ def write_manifest(data: dict[str, Any], directory: str | Path, stem: str) -> di
     json_path = directory / f"{stem}_manifest.json"
     text_path.write_text(build_manifest_text(data), encoding="utf-8")
     json_path.write_text(build_manifest_json(data), encoding="utf-8")
+    # HMAC-sign both manifests (local installation key). Failures to sign are
+    # surfaced via signing_error rather than silently omitted.
+    sig_text = sig_json = None
+    signing_error = ""
+    try:
+        from core.signing import sign_file
+
+        sig_text = sign_file(text_path)
+        sig_json = sign_file(json_path)
+    except Exception as exc:  # pragma: no cover - signing key IO edge case
+        signing_error = str(exc)
     return {
         "text_path": text_path,
         "json_path": json_path,
+        "text_sig_path": sig_text,
+        "json_sig_path": sig_json,
+        "signing_error": signing_error,
         "sha256": hashlib.sha256(text_path.read_bytes()).hexdigest(),
         "size_bytes": text_path.stat().st_size,
     }

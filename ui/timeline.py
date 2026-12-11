@@ -41,13 +41,13 @@ def render() -> None:
         fig=px.scatter(plot_df, x="ts", y="category", color="confidence", hover_data=["description","original_timestamp","source"], height=340, title="Events by category over time")
         fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#b9cede"))
         fig.update_traces(marker=dict(size=9, opacity=0.85))
-        st.plotly_chart(fig, use_container_width=True)
-        st.dataframe(df[["timestamp_utc","display_time","original_timestamp","timestamp_quality","category","description","source","confidence","evidence_id"]], use_container_width=True, hide_index=True, height=420)
+        st.plotly_chart(fig, width='stretch')
+        st.dataframe(df[["timestamp_utc","display_time","original_timestamp","timestamp_quality","category","description","source","confidence","evidence_id"]], width='stretch', hide_index=True, height=420)
         ex1,ex2=st.columns(2)
         with db.session_scope() as session:
             ev_list=timeline_engine.list_events(session, case_id=case["id"], evidence_id=ev_id, category=None if category=="All" else category, search=search, include_demo=common.include_demo())
-        ex1.download_button("Export timeline CSV", data=timeline_engine.export_csv(ev_list).encode("utf-8-sig"), file_name="timeline.csv", mime="text/csv", use_container_width=True)
-        ex2.download_button("Export timeline JSON", data=timeline_engine.export_json(ev_list, tz), file_name="timeline.json", mime="application/json", use_container_width=True)
+        ex1.download_button("Export timeline CSV", data=timeline_engine.export_csv(ev_list).encode("utf-8-sig"), file_name="timeline.csv", mime="text/csv", width='stretch')
+        ex2.download_button("Export timeline JSON", data=timeline_engine.export_json(ev_list, tz), file_name="timeline.json", mime="application/json", width='stretch')
         st.markdown("#### Grouped by day")
         for day, day_events in timeline_engine.group_by_day(ev_list).items():
             with st.expander(f"{day} ({len(day_events)})"):

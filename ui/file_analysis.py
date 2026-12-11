@@ -39,7 +39,7 @@ def _render_identification(identification, stored_path: Path) -> None:
         {"Property": "Expected extensions", "Value": ", ".join(identification.expected_extensions) or "not documented"},
         {"Property": "File size", "Value": f"{identification.size_bytes} bytes ({human_size(identification.size_bytes)})"},
     ]
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True)
 
     st.markdown("#### Header bytes")
     st.caption("First bytes of the stored copy. Reading a header never executes the file.")
@@ -142,13 +142,13 @@ def render() -> None:
             }
             for signature in SIGNATURES
         ]
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True)
         st.markdown("#### Extension families used for mismatch checks")
         st.dataframe(
             pd.DataFrame(
                 [{"Extension": extension, "Expected family": family} for extension, family in sorted(EXTENSION_FAMILIES.items())]
             ),
-            use_container_width=True,
+            width='stretch',
             hide_index=True,
         )
         theme.disclaimer(

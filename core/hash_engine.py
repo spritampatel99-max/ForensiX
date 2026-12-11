@@ -190,26 +190,33 @@ def folder_manifest(
     *,
     recursive: bool = True,
     cancel_cb: CancelCallback | None = None,
+    workers: int = 1,
 ) -> list[HashOutcome]:
-    """Hash every regular file under a folder, without following symlinks."""
+    """Hash every regular file under a folder, without following symlinks.
+
+    `workers > 1` hashes independent files in parallel; output order always
+    matches the sorted input order so manifests stay reproducible.
+    """
     root = Path(folder)
     if not root.is_dir():
         raise NotADirectoryError(f"Not a directory: {root}")
-    results: list[HashOutcome] = []
     walker: Iterable[Path] = root.rglob("*") if recursive else root.glob("*")
-    # Sort for a reproducible manifest order.
+    candidates: list[Path] = []
     for candidate in sorted(walker, key=lambda p: str(p).lower()):
         if cancel_cb is not None and cancel_cb():
             break
         try:
-            if candidate.is_symlink():
-                continue
-            if not candidate.is_file():
+            if candidate.is_symlink() or not candidate.is_file():
                 continue
         except OSError:
             continue
-        results.append(hash_file(candidate, algorithms))
-    return results
+        candidates.append(candidate)
+    if workers and workers > 1 and len(candidates) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            return list(pool.map(lambda p: hash_file(p, algorithms), candidates))
+    return [hash_file(c, algorithms) for c in candidates]
 
 
 def manifest_text(entries: list[HashOutcome], algorithm: str = "sha256") -> str:

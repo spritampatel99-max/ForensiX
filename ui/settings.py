@@ -63,16 +63,51 @@ def render() -> None:
     else: st.error("Audit chain FAILED: "+" | ".join(audit_ok.errors[:5]))
     if cust_ok.valid: st.success(f"Custody hash chain verified ({cust_ok.checked} events).")
     else: st.error("Custody chain FAILED: "+" | ".join(cust_ok.errors[:5]))
+    st.markdown("#### Audit anchor (store this file outside ForensiX)")
+    st.caption("A signed snapshot of the current audit/custody head hashes. Anchoring it externally makes later database tampering detectable.")
+    try:
+        from core.audit_logger import imprint_custody_chain
+        from core.signing import build_anchor, key_fingerprint
+        from sqlalchemy import select as _sel
+        from database.models import AuditEvent as _AE
+        with db.session_scope() as session:
+            _last = session.scalars(_sel(_AE).order_by(_AE.id.desc()).limit(1)).first()
+            heads = {"custody_head_hash": imprint_custody_chain(session) or "(none)",
+                     "audit_head_hash": (_last.event_hash if _last else "(none)")}
+        anchor = build_anchor(heads, note=f"Anchored from Settings by {common.operator()}")
+        st.caption(f"Local signing key fingerprint: {key_fingerprint()} · custody head: {heads['custody_head_hash'][:16]}…")
+        st.download_button("Download signed audit anchor JSON", data=__import__("json").dumps(anchor, indent=2), file_name="forensix_audit_anchor.json", mime="application/json", width='stretch')
+    except Exception as exc:
+        st.warning(f"Anchor unavailable: {exc}")
+    st.markdown("#### Background jobs")
+    try:
+        from core.job_runner import cancel as _cancel_job, recent_jobs
+        jobs = recent_jobs(15)
+        if not jobs:
+            st.caption("No background jobs yet. Use 'Run in background' in Evidence Manager → Inventory.")
+        for job in jobs:
+            prog = job.get("progress") or {}
+            label = f"{job['type']} · {job['status']} · {job['id'][:8]}"
+            if prog.get("total"):
+                label += f" · {prog.get('done', 0)}/{prog.get('total')}"
+            st.write(f"- **{label}**" + (f" — {job['error'][:160]}" if job.get("error") else ""))
+            if job["status"] in ("queued", "running"):
+                if st.button("Cancel job", key=f"cancel_{job['id']}"):
+                    _cancel_job(job["id"]); st.info("Cancellation requested (checked between items)."); st.rerun()
+        if st.button("Refresh job status"):
+            st.rerun()
+    except Exception as exc:
+        st.caption(f"Job list unavailable: {exc}")
     st.divider()
     st.markdown("#### Demonstration data")
     st.caption("Generate a fully labelled synthetic case, or remove only demonstration data. Real cases are never touched by reset.")
     c1,c2=st.columns(2)
-    if c1.button("Generate / refresh demo dataset", use_container_width=True):
+    if c1.button("Generate / refresh demo dataset", width='stretch'):
         with st.spinner("Generating synthetic demonstration evidence…"):
             from scripts.generate_demo_data import generate_demo_dataset
             num=generate_demo_dataset(operator=common.operator())
         st.success(f"Demonstration case {num} ready in Cases."); st.rerun()
-    if c2.button("Remove all demonstration data", use_container_width=True):
+    if c2.button("Remove all demonstration data", width='stretch'):
         with st.spinner("Removing demonstration records…"):
             from scripts.generate_demo_data import reset_demo_data
             n=reset_demo_data()

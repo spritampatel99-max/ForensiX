@@ -33,12 +33,12 @@ def render() -> None:
         theme.empty_state("No custody events", "Events are created automatically on import, hashing and analysis.", "⛓")
     else:
         rows=[{"#":e.id,"When (UTC)":e.occurred_at.strftime("%Y-%m-%d %H:%M:%S"),"Event":e.event_type,"Description":e.description,"Operator":e.operator,"Evidence":e.evidence_id or "—","Hash":(e.hash_value or "")[:16],"Event hash":(e.event_hash or "")[:16]+"…"} for e in events]
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True, height=440)
+        st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True, height=440)
         ex1,ex2=st.columns(2)
-        ex1.download_button("Export custody CSV", data=export_custody_csv(events).encode("utf-8-sig"), file_name="chain_of_custody.csv", mime="text/csv", use_container_width=True)
+        ex1.download_button("Export custody CSV", data=export_custody_csv(events).encode("utf-8-sig"), file_name="chain_of_custody.csv", mime="text/csv", width='stretch')
         with db.session_scope() as session:
             js=export_custody_json(session, events, case_id=case["id"])
-        ex2.download_button("Export custody JSON", data=js, file_name="chain_of_custody.json", mime="application/json", use_container_width=True)
+        ex2.download_button("Export custody JSON", data=js, file_name="chain_of_custody.json", mime="application/json", width='stretch')
     st.divider()
     st.markdown("#### Record a manual custody event (e.g. transfer)")
     with st.form("manual_custody"):

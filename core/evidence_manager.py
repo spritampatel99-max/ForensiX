@@ -525,6 +525,7 @@ def list_evidence(
     import_status: str | None = None,
     include_demo: bool = True,
     limit: int = 1000,
+    offset: int = 0,
 ) -> list[Evidence]:
     query = select(Evidence)
     if case_id:
@@ -549,7 +550,24 @@ def list_evidence(
         query = query.where(Evidence.import_status == import_status)
     if not include_demo:
         query = query.where(Evidence.is_demo.is_(False))
-    return list(session.scalars(query.order_by(Evidence.imported_at.desc()).limit(limit)))
+    return list(session.scalars(query.order_by(Evidence.imported_at.desc()).limit(limit).offset(max(0, offset))))
+
+
+def count_evidence(session: Session, *, case_id: str | None = None, search: str = "", include_demo: bool = True) -> int:
+    """Total matching evidence (for DB-level pagination in the UI)."""
+    query = select(func.count(Evidence.id))
+    if case_id:
+        query = query.where(Evidence.case_id == case_id)
+    if search:
+        pattern = f"%{search.strip()}%"
+        query = query.where(or_(
+            Evidence.original_filename.ilike(pattern),
+            Evidence.evidence_number.ilike(pattern),
+            Evidence.sha256.ilike(pattern),
+        ))
+    if not include_demo:
+        query = query.where(Evidence.is_demo.is_(False))
+    return session.scalar(query) or 0
 
 
 def evidence_stats(session: Session, include_demo: bool = True) -> dict[str, object]:

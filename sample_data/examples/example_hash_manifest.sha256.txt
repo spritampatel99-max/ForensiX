@@ -1,6 +1,6 @@
 # ForensiX SHA-256 evidence manifest
 # Case: FX-DEMO-2026-001 — DEMONSTRATION — Harbour Logistics Workstation Review
-# Generated: 2026-12-11T13:34:30+00:00 UTC by ForensiX v1.0.0
+# Generated: 2026-12-11T13:57:49+00:00 UTC by ForensiX v1.1.0
 # Format: <sha256>  <evidence-number>/<filename>
 # A matching digest proves identical observed bytes, not provenance or authenticity.
 

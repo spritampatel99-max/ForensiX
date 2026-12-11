@@ -26,6 +26,7 @@ from analyzers.image_analyzer import analyze_image
 from analyzers.pdf_analyzer import analyze_pdf
 from analyzers.sqlite_analyzer import analyze_sqlite
 from analyzers.text_analyzer import analyze_text
+from analyzers.windows_artifact_analyzer import analyze_windows_artifacts
 from core.audit_logger import append_audit_event, append_custody_event
 from core.file_identifier import Identification, identify_file
 from core.timeutil import iso_utc, parse_timestamp, utcnow
@@ -127,6 +128,12 @@ def choose_analyzers(evidence: Evidence, identification: Identification) -> list
     if extension in SQLITE_EXTENSIONS or detected.startswith("sqlite"):
         chosen.append("sqlite")
         chosen.append("browser")
+    windows_markers = ("windows", "prefetch", "event log", "registry hive", "shell link")
+    if extension in {".lnk", ".pf", ".evtx", ".hive"} or any(m in detected for m in windows_markers):
+        chosen.append("windows")
+    elif (Path(evidence.original_filename).name.upper() in {"SYSTEM", "SOFTWARE", "SAM", "SECURITY", "NTUSER.DAT"}
+          or detected.startswith("windows registry")):
+        chosen.append("windows")
     if extension in TEXT_EXTENSIONS or detected.startswith(("plain text", "json", "xml", "html", "delimited", "text")):
         if "text" not in chosen:
             chosen.append("text")
@@ -150,6 +157,8 @@ def run_analyzer(name: str, path: str) -> AnalysisOutput:
         return analyze_browser_artifacts(path)
     if name == "text":
         return analyze_text(path)
+    if name == "windows":
+        return analyze_windows_artifacts(path)
     raise ValueError(f"Unknown analyzer: {name}")
 
 

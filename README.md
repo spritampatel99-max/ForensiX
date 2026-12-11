@@ -19,7 +19,9 @@
 | **Chain of Custody** | Hash-chained events (canonical JSON + previous hash), chain verification, manual transfer events, CSV/JSON export |
 | **Investigation Notes** | Observation / Finding / Hypothesis / Conclusion etc., separated from automated facts, edit history, report inclusion toggle |
 | **Reports & Exports** | PDF, HTML, JSON, CSV-bundle (ZIP of CSVs + manifest), SHA-256 manifests. Preview before generating |
-| **Search** | Global search across cases, evidence, metadata, notes, timeline |
+| **Search** | Global search across cases, evidence, metadata, notes, timeline (FTS5-accelerated evidence search) |
+| **AI Help (NVIDIA)** | Optional AI assistant (NVIDIA NIM, off by default). Sends only your question + case counts — never evidence contents. Works fully offline without a key |
+| **v1.1 upgrades** | Windows artefacts (LNK/Prefetch/EVTX/registry), background analysis jobs with cancel, DB-level pagination, parallel folder hashing, HMAC-signed manifests + audit anchoring, AES-GCM encrypted evidence copies, schema migrations, CI, Docker/PyInstaller scripts |
 | **Settings** | Operator, display timezone, demo toggle, one-click DB backup, audit/custody verification, storage stats |
 
 Core principles: originals are never modified or executed · analysis is read-only against vault copies · unknown/malformed values are reported honestly, never invented · localhost-only by default · no telemetry, no cloud.
@@ -66,7 +68,11 @@ This creates a clearly-labelled synthetic case (`FX-DEMO-2026-001`) with a JPEG+
 
 ## Screenshots
 
-Run the app with the demo dataset (`python -m scripts.generate_demo_data`) and open each page — Dashboard, Cases, Evidence Manager, Metadata Explorer, Timeline, Chain of Custody and Reports are fully functional. (No fabricated screenshots are shipped; generate your own from the running app.)
+![Dashboard](screenshots/dashboard.png)
+![Cases](screenshots/cases.png)
+![AI Help (NVIDIA)](screenshots/ai_help.png)
+
+Captured from the running app on the labelled demonstration dataset. Deep-link any page with `?page=Cases`, `?page=Dashboard`, `?page=AI%20Help%20(NVIDIA)`, etc.
 
 ## Technology
 
