@@ -74,7 +74,7 @@ available for the full interactive experience.
 `tests/test_cli.py` (5 tests): full CLI workflow (create → import → analyze
 → verify → search → timeline/custody/report files), standalone hashing,
 live localhost viewer (200s + 404), non-loopback refusal, and the
-LIKE-wildcard regression. Suite: **50 passed**.
+LIKE-wildcard regression. Suite: **100 passed** (incl. the 10-round CLI ladder run 5x = 50 executions, `tests/test_cli_ladder.py`).
 
 ## Remaining cons / honest limits
 

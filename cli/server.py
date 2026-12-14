@@ -120,7 +120,9 @@ def _evidence_page(session, evidence_id: str):
         return None
     hashes = evidence_manager.evidence_chain(session, evidence_id)
     hash_rows = "".join(f"<tr><td>{_esc(h.algorithm)}</td><td><code>{_esc(h.digest)}</code></td></tr>" for h in hashes)
-    grouped = evidence_manager.evidence_metadata(session, evidence_id)
+    from core.metadata_engine import grouped_metadata
+
+    grouped = grouped_metadata(session, evidence_id)
     meta_parts = []
     for category, records in grouped.items():
         rows = "".join(f"<tr><td>{_esc(r.key)}</td><td>{_esc(r.value)}</td></tr>" for r in records)

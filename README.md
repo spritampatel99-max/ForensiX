@@ -1,7 +1,7 @@
 # ForensiX — Digital Forensics Investigation Toolkit
 
 [![Version 1.2.0](https://img.shields.io/badge/Version-1.2.0-blue.svg)](#)
-[![Tests: 50 passing](https://img.shields.io/badge/Tests-50%20passing-brightgreen.svg)](#testing)
+[![Tests: 100 passing](https://img.shields.io/badge/Tests-100%20passing-brightgreen.svg)](#testing)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-yellow.svg)](#quick-start--cli-any-platform-v120)
 [![Local-first](https://img.shields.io/badge/Local--first-offline-success.svg)](#)
 
@@ -134,7 +134,7 @@ python -m pytest tests -q
 python -m pytest tests --cov=core --cov=analyzers -q
 ```
 
-50 tests (including CLI + localhost-viewer end-to-end tests in `tests/test_cli.py`), cross-platform. Tests use temporary directories and synthetic fixtures only — never real evidence. See `docs/TESTING.md`.
+100 tests (including a 10-round CLI difficulty ladder run 5x = 50 executions in `tests/test_cli_ladder.py`, plus CLI + localhost-viewer end-to-end tests in `tests/test_cli.py`), cross-platform. Tests use temporary directories and synthetic fixtures only — never real evidence. See `docs/TESTING.md`.
 
 ## Project layout
 
