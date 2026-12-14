@@ -62,6 +62,15 @@ def main() -> None:
         st.caption(f"v{config.VERSION} · {config.HOST}:{config.PORT}")
         st.caption("Local-first · no telemetry · evidence never leaves this machine unless you export it.")
 
+    # Website-style hero strip (visible on every page, brand-consistent).
+    st.markdown(
+        '<div class="fx-hero"><div><div class="t">Evidence locker console</div>'
+        '<div class="s">Cases · vault evidence · hash-chained custody — all on this device.</div></div>'
+        '<div><span class="fx-chip">LOCAL-FIRST</span> <span class="fx-chip">SHA-256 VAULT</span> '
+        '<span class="fx-chip">CHAIN OF CUSTODY</span></div></div>',
+        unsafe_allow_html=True,
+    )
+
     page = st.session_state.nav_page
     # Lazy imports keep startup fast and isolate module errors.
     if page == "Dashboard":

@@ -11,6 +11,7 @@ from core.timeutil import format_in_timezone, human_size
 
 CSS = """
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 :root {
   --fx-bg: #0b1420;
   --fx-panel: #101c2b;
@@ -40,7 +41,7 @@ html, body, [data-testid="stAppViewContainer"] {
   padding: 4px 2px; border-radius: 6px; color: #c7d6e6;
 }
 [data-testid="stSidebar"] .stRadio label:hover { color: #ffffff; }
-h1, h2, h3, h4 { color: #eaf4ff !important; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { color: #eaf4ff !important; letter-spacing: -0.01em; font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif !important; }
 h1 { font-weight: 700 !important; }
 p, li, span, label, .stMarkdown { color: var(--fx-text); }
 small, .fx-muted { color: var(--fx-muted) !important; }
@@ -91,7 +92,19 @@ hr { border-color: var(--fx-line); }
 .fx-meta { color: var(--fx-muted); font-size: 12px; }
 .fx-hash { font-family: Consolas, monospace; font-size: 12px; word-break: break-all; color: #b8d9ef; }
 .fx-section { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 10px; }
-.fx-section .title { font-size: 17px; font-weight: 700; color: #eaf4ff; }
+.fx-section .title { font-size: 25px; font-weight: 700; color: #eaf4ff; font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.01em; }
+.fx-section { background: linear-gradient(90deg, rgba(56,189,248,.10), rgba(56,189,248,.02) 55%, transparent);
+  border-left: 3px solid var(--fx-cyan); border-radius: 0 10px 10px 0; padding: 10px 14px; margin-bottom: 16px; border-bottom: 1px solid var(--fx-line); }
+.fx-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between;
+  background: linear-gradient(120deg, rgba(14,165,233,.16), rgba(29,78,216,.08) 55%, rgba(16,28,43,.4));
+  border: 1px solid var(--fx-line); border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; }
+.fx-hero .t { font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif; font-size: 19px; font-weight: 700; color: #f2f8ff; }
+.fx-hero .s { font-size: 12.5px; color: var(--fx-muted); margin-top: 2px; }
+[data-testid="stSidebar"] .stRadio label { padding: 8px 12px; margin: 2px 0; font-size: 14px; }
+[data-testid="stSidebar"] .stRadio label:hover { background: rgba(56,189,248,.08); }
+.fx-kpi .value { font-family: 'Space Grotesk', inherit; }
+[data-testid="stMainBlockContainer"] { padding-top: 3.2rem; max-width: 1280px; }
+.fx-hash, .fx-codehash { font-family: 'JetBrains Mono', Consolas, monospace !important; }
 .fx-section .sub { font-size: 12px; color: var(--fx-muted); }
 
 div[data-testid="stMetric"] {
