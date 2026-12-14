@@ -108,3 +108,57 @@ def test_search_percent_is_literal_not_wildcard(session):
     hits = {c.case_number for c in case_manager.list_cases(session, search="%")}
     assert "FX-CLI-0002" in hits
     assert "FX-CLI-0001" not in hits  # '%' must not match every row
+
+
+def test_console_spa_and_api(tmp_path, session):
+    """The /console SPA + JSON API: feature parity without deleting anything."""
+    import urllib.request as _url
+
+    from core import case_manager as _cm
+    from core import evidence_manager as _em
+
+    case = _cm.create_case(session, title="Console API Case", case_number="FX-CONSOLE-1",
+                           operator="tester")
+    session.flush()
+    src = tmp_path / "console-evidence.txt"
+    src.write_text("console api evidence\n", encoding="utf-8")
+    _em.import_files(session, case_id=case.id, paths=[src], operator="tester")
+    session.commit()  # server thread reads through its own sessions
+    ev = _em.list_evidence(session, case_id=case.id)[0]
+
+    server = build_server("127.0.0.1", 0)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        with _url.urlopen(f"{base}/console", timeout=5) as r:
+            body = r.read().decode()
+            assert r.status == 200 and "FORENSIX" in body and "Hashing Lab" in body and 'id="app"' in body
+        with _url.urlopen(f"{base}/api/stats", timeout=5) as r:
+            stats = json.loads(r.read())
+            assert stats["totals"]["evidence_total"] >= 1
+        with _url.urlopen(f"{base}/api/cases/{case.id}", timeout=5) as r:
+            detail = json.loads(r.read())
+            assert detail["case"]["case_number"] == "FX-CONSOLE-1"
+            assert detail["evidence"][0]["filename"] == "console-evidence.txt"
+            assert detail["custody_valid"] is True
+        # write action: verify through the API
+        req = _url.Request(f"{base}/api/evidence/verify", method="POST",
+                           data=json.dumps({"evidence_id": ev.id}).encode(),
+                           headers={"Content-Type": "application/json"})
+        with _url.urlopen(req, timeout=10) as r:
+            result = json.loads(r.read())
+            assert result[0]["status"] == "Verified"
+        # standalone hash through the API
+        req = _url.Request(f"{base}/api/hash", method="POST",
+                           data=json.dumps({"path": str(src)}).encode(),
+                           headers={"Content-Type": "application/json"})
+        with _url.urlopen(req, timeout=10) as r:
+            hashed = json.loads(r.read())
+            assert hashed[0]["sha256"] == hashlib.sha256(src.read_bytes()).hexdigest()
+        with _url.urlopen(f"{base}/api/search?q=console-evidence", timeout=5) as r:
+            assert json.loads(r.read())
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)

@@ -61,6 +61,20 @@ spacing: 4px scale (4/8/12/16/24/28/36/44 …) · radius: 8px controls / 12px ca
   `prefers-reduced-motion` block. Existing tokens/components untouched
   (all pages keep working).
 
+
+### Interactive console (`/console`) — added after user feedback
+
+The server-rendered viewer is read-only, which reads as "missing features"
+next to Streamlit. The console (`cli/web/console.html`, served by the same
+stdlib server) is a JS single-page app over a JSON API (`cli/server.py`):
+Dashboard, Cases → case workspace (evidence vault, custody verdict,
+timeline, duplicates, notes), Evidence detail (hashes + metadata),
+Search, and a Hashing Lab (file/folder hashing with downloadable manifest).
+Write actions — Verify all, Analyze, Re-verify, Generate report — call the
+same core functions as the CLI, so custody/audit recording is identical.
+Nothing was removed: all 15 Streamlit pages, all CLI commands, and all
+previous viewer routes remain intact and tested.
+
 ## Verification
 
 - `tests/test_cli_ladder.py` round 9 (×5 reps) now also asserts the

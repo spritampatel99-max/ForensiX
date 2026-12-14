@@ -1,7 +1,7 @@
 # ForensiX — Digital Forensics Investigation Toolkit
 
 [![Version 1.2.0](https://img.shields.io/badge/Version-1.2.0-blue.svg)](#)
-[![Tests: 100 passing](https://img.shields.io/badge/Tests-100%20passing-brightgreen.svg)](#testing)
+[![Tests: 101 passing](https://img.shields.io/badge/Tests-101%20passing-brightgreen.svg)](#testing)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-yellow.svg)](#quick-start--cli-any-platform-v120)
 [![Local-first](https://img.shields.io/badge/Local--first-offline-success.svg)](#)
 
@@ -26,7 +26,7 @@
 | **Reports & Exports** | PDF, HTML, JSON, CSV-bundle (ZIP of CSVs + manifest), SHA-256 manifests. Preview before generating |
 | **Search** | Global search across cases, evidence, metadata, notes, timeline (FTS5-accelerated evidence search) |
 | **AI Help (NVIDIA)** | Optional AI assistant (NVIDIA NIM, off by default). Sends only your question + case counts — never evidence contents. Works fully offline without a key |
-| **CLI + Localhost Viewer (v1.2)** | Headless `forensix` CLI over the same core: case/evidence/hash/timeline/duplicates/custody/search/report/stats with `--json` output — data saved in local device files (SQLite + vault + reports). `forensix serve` shows it all in a redesigned, website-grade read-only console at `http://127.0.0.1:8765` (see [`docs/FRONTEND_UPGRADE.md`](docs/FRONTEND_UPGRADE.md), screenshot below). See [`docs/CLI_UPGRADE.md`](docs/CLI_UPGRADE.md) for the CLI analysis |
+| **CLI + Localhost Viewer (v1.2)** | Headless `forensix` CLI over the same core: case/evidence/hash/timeline/duplicates/custody/search/report/stats with `--json` output — data saved in local device files (SQLite + vault + reports). `forensix serve` shows it all at `http://127.0.0.1:8765` — a read-only viewer plus an interactive **Console** (`/console`) with API-backed verify/analyze/hash/report actions (see [`docs/FRONTEND_UPGRADE.md`](docs/FRONTEND_UPGRADE.md), screenshot below). See [`docs/CLI_UPGRADE.md`](docs/CLI_UPGRADE.md) for the CLI analysis |
 | **v1.1 upgrades** | Windows artefacts (LNK/Prefetch/EVTX/registry), background analysis jobs with cancel, DB-level pagination, parallel folder hashing, HMAC-signed manifests + audit anchoring, AES-GCM encrypted evidence copies, schema migrations, CI, Docker/PyInstaller scripts |
 | **Settings** | Operator, display timezone, demo toggle, one-click DB backup, audit/custody verification, storage stats |
 
@@ -136,7 +136,7 @@ python -m pytest tests -q
 python -m pytest tests --cov=core --cov=analyzers -q
 ```
 
-100 tests (including a 10-round CLI difficulty ladder run 5x = 50 executions in `tests/test_cli_ladder.py`, plus CLI + localhost-viewer end-to-end tests in `tests/test_cli.py`), cross-platform. Tests use temporary directories and synthetic fixtures only — never real evidence. See `docs/TESTING.md`.
+101 tests (including a 10-round CLI difficulty ladder run 5x = 50 executions in `tests/test_cli_ladder.py`, plus CLI + localhost-viewer end-to-end tests in `tests/test_cli.py`), cross-platform. Tests use temporary directories and synthetic fixtures only — never real evidence. See `docs/TESTING.md`.
 
 ## Project layout
 

@@ -15,10 +15,12 @@ token-first system (Anthropic frontend-design / dembrandt), WCAG-AA gates
 from __future__ import annotations
 
 import html
+import json
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from core import case_manager, chain_of_custody, evidence_manager, search_engine, timeline_engine
+from core import case_manager, chain_of_custody, duplicate_detector, evidence_manager, search_engine, timeline_engine
 from core.metadata_engine import grouped_metadata
 from database import db
 
@@ -180,6 +182,7 @@ def _page(title: str, body: str, current: str = "/", eyebrow: str = "ForensiX ·
         "<nav class='nav' aria-label='Primary'>"
         + nav_item("/", "▦", "Dashboard")
         + nav_item("/cases", "◈", "Cases")
+        + nav_item("/console", "▣", "Console")
         + "</nav>"
         "<form class='search' action='/search' method='get' role='search'>"
         "<label for='q'>Search the vault</label>"
@@ -355,6 +358,120 @@ def _timeline_page(session, case_id: str):
     return _page(f"Timeline — {case.case_number}", body, current="/cases", eyebrow=f"Case {_esc(case.case_number)} · Timeline")
 
 
+def _case_dict(c):
+    return {"id": c.id, "case_number": c.case_number, "title": c.title, "description": c.description,
+            "investigator": c.investigator, "organization": c.organization,
+            "reference_number": c.reference_number, "status": c.status, "priority": c.priority,
+            "tags": c.tags, "is_demo": c.is_demo}
+
+
+def _evidence_dict(e):
+    return {"id": e.id, "evidence_number": e.evidence_number, "filename": e.original_filename,
+            "extension": e.extension, "detected_format": e.detected_format, "size_bytes": e.size_bytes,
+            "sha256": e.sha256, "verification_status": e.verification_status,
+            "import_status": e.import_status, "stored_path": e.stored_path, "source_path": e.source_path,
+            "imported_by": e.imported_by, "description": e.description, "tags": e.tags}
+
+
+def _api_get(path: str, query: dict):
+    """JSON API backing the /console SPA. Returns (payload, status)."""
+    from core import notes_manager
+    from core.integrity_checker import verification_summary
+
+    parts = [p for p in path.split("/") if p]  # ['api', ...]
+    with db.session_scope() as session:
+        if path == "/api/stats":
+            return {"totals": case_manager.stats_totals(session),
+                    "evidence": evidence_manager.evidence_stats(session),
+                    "verification": verification_summary(session)}, 200
+        if path == "/api/cases":
+            limit = int(query.get("limit", ["200"])[0] or 200)
+            return [_case_dict(c) for c in case_manager.list_cases(session, limit=min(limit, 1000))], 200
+        if len(parts) == 3 and parts[1] == "cases":
+            case = case_manager.get_case(session, parts[2])
+            if case is None:
+                return {"error": "case not found"}, 404
+            chain = chain_of_custody.verify_case_chain(session, case_id=case.id)
+            return {"case": _case_dict(case), "summary": case_manager.case_summary(session, case.id),
+                    "evidence": [_evidence_dict(e) for e in
+                                 evidence_manager.list_evidence(session, case_id=case.id, limit=1000)],
+                    "custody_valid": chain.valid, "custody_errors": chain.errors[:5]}, 200
+        if len(parts) == 3 and parts[1] == "evidence":
+            ev = evidence_manager.get_evidence(session, parts[2])
+            if ev is None:
+                return {"error": "evidence not found"}, 404
+            grouped = grouped_metadata(session, ev.id)
+            result = _evidence_dict(ev)
+            result["hashes"] = [{"algorithm": h.algorithm, "digest": h.digest}
+                                for h in evidence_manager.evidence_chain(session, ev.id)]
+            result["metadata"] = {cat: [{"key": r.key, "value": r.value} for r in records]
+                                  for cat, records in grouped.items()}
+            return result, 200
+        if len(parts) == 3 and parts[1] == "timeline":
+            return timeline_engine.events_to_rows(
+                timeline_engine.list_events(session, case_id=parts[2], limit=5000)), 200
+        if path == "/api/search":
+            res = search_engine.search_all(session, query.get("q", [""])[0])
+            return [{"category": h.category, "identifier": h.identifier, "title": h.title,
+                     "subtitle": h.subtitle, "case_id": h.case_id} for h in res.hits], 200
+        if path == "/api/duplicates":
+            case_id = query.get("case_id", [None])[0] or None
+            groups = duplicate_detector.find_duplicates(session, case_id=case_id)
+            return [duplicate_detector.group_summary(g) for g in groups], 200
+        if path == "/api/notes":
+            case_id = query.get("case_id", [""])[0] or ""
+            notes = notes_manager.list_notes(session, case_id=case_id)
+            return [{"id": n.id, "category": n.category, "title": n.title,
+                     "description": n.description, "author": n.author} for n in notes], 200
+    return {"error": "unknown api route"}, 404
+
+
+def _api_post(path: str, body: dict):
+    """Write actions for the console (verify/analyze/hash/report). Localhost tool:
+    the operator acting through their own browser on their own device files."""
+    from core.hash_engine import folder_manifest, hash_file
+    from core.integrity_checker import verify_case, verify_evidence
+    from core.metadata_engine import analyze_case, analyze_evidence
+
+    with db.session_scope() as session:
+        if path == "/api/hash":
+            target = Path(str(body.get("path", ""))).expanduser()
+            algos = ["sha256", "sha512"] if body.get("sha512") else ["sha256"]
+            if target.is_dir():
+                outcomes = folder_manifest(target, algos)
+            elif target.is_file():
+                outcomes = [hash_file(target, algos)]
+            else:
+                return {"error": f"no such file or folder: {target}"}, 400
+            return [{"path": o.path, "status": o.status, "sha256": o.digest("sha256"),
+                     "sha512": o.digest("sha512"), "error": o.error} for o in outcomes], 200
+        if path == "/api/evidence/verify":
+            if body.get("case_id"):
+                results = verify_case(session, str(body["case_id"]), operator="console")
+            elif body.get("evidence_id"):
+                results = [verify_evidence(session, str(body["evidence_id"]), operator="console")]
+            else:
+                return {"error": "case_id or evidence_id required"}, 400
+            return [{"evidence_number": r.evidence_number, "status": r.status,
+                     "expected": r.expected, "actual": r.actual, "error": r.error} for r in results], 200
+        if path == "/api/evidence/analyze":
+            if body.get("case_id"):
+                return analyze_case(session, str(body["case_id"]), operator="console"), 200
+            if body.get("evidence_id"):
+                return [analyze_evidence(session, str(body["evidence_id"]), operator="console")], 200
+            return {"error": "case_id or evidence_id required"}, 400
+        if path == "/api/report":
+            from reports.export_service import generate_report
+            fmt = str(body.get("format", "html")).lower()
+            if fmt not in {"pdf", "html", "json", "csv"}:
+                return {"error": "format must be pdf|html|json|csv"}, 400
+            result = generate_report(session, str(body.get("case_id", "")),
+                                     file_format=fmt, generated_by="console", analyst_name="console")
+            return {"path": str(result["path"]), "sha256": result["sha256"],
+                    "format": result["format"], "size_bytes": result["size_bytes"]}, 200
+    return {"error": "unknown api route"}, 404
+
+
 class _Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # keep stdout clean
         pass
@@ -370,10 +487,58 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _send_json(self, payload, status: int = 200):
+        raw = json.dumps(payload, default=str, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > 1_000_000:
+                self._send_json({"error": "request too large"}, 413)
+                return
+            body = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+            if not isinstance(body, dict):
+                self._send_json({"error": "JSON object required"}, 400)
+                return
+            payload, status = _api_post(parsed.path, body)
+            self._send_json(payload, status)
+        except Exception as exc:
+            self._send_json({"error": str(exc)[:300]}, 400)
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
         query = parse_qs(parsed.query).get("q", [""])[0]
+        if path.startswith("/api/"):
+            try:
+                payload, status = _api_get(path, parse_qs(parsed.query))
+            except Exception as exc:
+                payload, status = {"error": str(exc)[:300]}, 400
+            self._send_json(payload, status)
+            return
+        if path == "/console":
+            console = Path(__file__).resolve().parent / "web" / "console.html"
+            if console.is_file():
+                raw = console.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
+                self.end_headers()
+                self.wfile.write(raw)
+            else:
+                self._send(_page("Not found", "<p>Console asset missing.</p>"), 404)
+            return
         try:
             with db.session_scope() as session:
                 body = None
