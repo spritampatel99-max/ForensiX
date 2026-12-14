@@ -214,6 +214,9 @@ def test_round09_localhost_viewer(capsys, tmp_path, session):
                 return r.status, r.read().decode()
         status, body = get("/")
         assert status == 200 and "Dashboard" in body
+        # Website-grade shell: responsive viewport, skip-link, sidebar nav, KPI cards.
+        assert "width=device-width" in body and "skip-link" in body
+        assert "aria-current=\"page\"" in body and "class='kpi" in body.replace('"', "'")
         status, body = get(f"/case/{case.id}")
         assert "viewme.txt" in body
         assert "<script>alert(1)</script>" not in body  # escaped, never raw

@@ -124,6 +124,19 @@ code { color: #a5d8f5; background: rgba(56,189,248,.07); }
 div[data-testid="stAlert"] { border-radius: 10px; }
 .fx-codehash { font-family: Consolas, monospace; font-size: 12.5px; padding: 8px 10px; background:#0a1521;
   border:1px solid var(--fx-line); border-radius:8px; word-break: break-all; color:#b8d9ef; }
+/* a11y + polish (frontend-skill pass, docs/FRONTEND_UPGRADE.md) */
+::selection { background: rgba(56,189,248,.35); }
+:focus-visible { outline: 2px solid var(--fx-cyan); outline-offset: 2px; }
+[data-testid="stSidebar"] .stRadio label:has(input:checked) {
+  background: rgba(56,189,248,.14); color: #ffffff; box-shadow: inset 2px 0 0 var(--fx-cyan);
+}
+.fx-kpi .value, div[data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: #22364b; border-radius: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
 </style>
 """
 

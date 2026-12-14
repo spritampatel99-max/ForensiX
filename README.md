@@ -26,7 +26,7 @@
 | **Reports & Exports** | PDF, HTML, JSON, CSV-bundle (ZIP of CSVs + manifest), SHA-256 manifests. Preview before generating |
 | **Search** | Global search across cases, evidence, metadata, notes, timeline (FTS5-accelerated evidence search) |
 | **AI Help (NVIDIA)** | Optional AI assistant (NVIDIA NIM, off by default). Sends only your question + case counts — never evidence contents. Works fully offline without a key |
-| **CLI + Localhost Viewer (v1.2)** | Headless `forensix` CLI over the same core: case/evidence/hash/timeline/duplicates/custody/search/report/stats with `--json` output — data saved in local device files (SQLite + vault + reports). `forensix serve` shows it all read-only at `http://127.0.0.1:8765`. See [`docs/CLI_UPGRADE.md`](docs/CLI_UPGRADE.md) |
+| **CLI + Localhost Viewer (v1.2)** | Headless `forensix` CLI over the same core: case/evidence/hash/timeline/duplicates/custody/search/report/stats with `--json` output — data saved in local device files (SQLite + vault + reports). `forensix serve` shows it all in a redesigned, website-grade read-only console at `http://127.0.0.1:8765` (see [`docs/FRONTEND_UPGRADE.md`](docs/FRONTEND_UPGRADE.md), screenshot below). See [`docs/CLI_UPGRADE.md`](docs/CLI_UPGRADE.md) for the CLI analysis |
 | **v1.1 upgrades** | Windows artefacts (LNK/Prefetch/EVTX/registry), background analysis jobs with cancel, DB-level pagination, parallel folder hashing, HMAC-signed manifests + audit anchoring, AES-GCM encrypted evidence copies, schema migrations, CI, Docker/PyInstaller scripts |
 | **Settings** | Operator, display timezone, demo toggle, one-click DB backup, audit/custody verification, storage stats |
 
@@ -112,6 +112,8 @@ This creates a clearly-labelled synthetic case (`FX-DEMO-2026-001`) with a JPEG+
 7. **Hashing Laboratory / Evidence → Re-verify** at any time to re-check vault integrity.
 
 ## Screenshots
+
+![Localhost viewer](screenshots/localhost-viewer.png)
 
 ![Dashboard](screenshots/dashboard.png)
 ![Cases](screenshots/cases.png)
