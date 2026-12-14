@@ -26,9 +26,31 @@
 
 Core principles: originals are never modified or executed · analysis is read-only against vault copies · unknown/malformed values are reported honestly, never invented · localhost-only by default · no telemetry, no cloud.
 
+## Quick start — CLI (any platform, v1.2.0+)
+
+The CLI is the headless twin of the UI: all data is saved **on this device**
+(SQLite database + evidence vault + report files under `./storage/`, or
+$FORENSIX_STORAGE), and `forensix serve` shows it on localhost — no
+Streamlit needed.
+
+```bash
+pip install -r requirements-cli.txt     # headless deps only (or: pip install .)
+forensix init
+forensix case create "Warehouse theft" --case-number FX-2026-0042 --investigator Priya
+forensix evidence import FX-2026-0042 ~/evidence/photos --operator priya
+forensix evidence analyze --case FX-2026-0042
+forensix evidence verify  --case FX-2026-0042
+forensix report FX-2026-0042 --format html
+forensix serve                          # http://127.0.0.1:8765 — read-only local viewer
+```
+
+Add `--json` to any command for scripting. See
+[`docs/CLI_UPGRADE.md`](docs/CLI_UPGRADE.md) for the full analysis
+(pros/cons/issues found) behind this upgrade.
+
 ## Quick start (Windows)
 
-Requires **Python 3.12+**.
+Requires **Python 3.12+** (the CLI above works on 3.10+).
 
 ```bat
 scripts\setup_windows.bat

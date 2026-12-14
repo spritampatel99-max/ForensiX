@@ -229,14 +229,14 @@ def list_cases(
 ) -> list[Case]:
     query = select(Case)
     if search:
-        pattern = f"%{search.strip()}%"
+        pattern = "%" + search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         query = query.where(
             or_(
-                Case.case_number.ilike(pattern),
-                Case.title.ilike(pattern),
-                Case.description.ilike(pattern),
-                Case.investigator.ilike(pattern),
-                Case.tags.ilike(pattern),
+                Case.case_number.ilike(pattern, escape="\\"),
+                Case.title.ilike(pattern, escape="\\"),
+                Case.description.ilike(pattern, escape="\\"),
+                Case.investigator.ilike(pattern, escape="\\"),
+                Case.tags.ilike(pattern, escape="\\"),
             )
         )
     if status:

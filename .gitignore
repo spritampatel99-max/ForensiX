@@ -19,3 +19,5 @@ sample_data/demonstration/*.partial
 .DS_Store
 .idea/
 .vscode/
+
+*.egg-info/

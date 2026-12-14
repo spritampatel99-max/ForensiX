@@ -94,13 +94,13 @@ def _filtered_query(
     if category:
         query = query.where(TimelineEvent.category == category)
     if search:
-        pattern = f"%{search.strip()}%"
+        pattern = "%" + search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         query = query.where(
             or_(
-                TimelineEvent.description.ilike(pattern),
-                TimelineEvent.original_timestamp.ilike(pattern),
-                TimelineEvent.timestamp_source.ilike(pattern),
-                TimelineEvent.analyst_notes.ilike(pattern),
+                TimelineEvent.description.ilike(pattern, escape="\\"),
+                TimelineEvent.original_timestamp.ilike(pattern, escape="\\"),
+                TimelineEvent.timestamp_source.ilike(pattern, escape="\\"),
+                TimelineEvent.analyst_notes.ilike(pattern, escape="\\"),
             )
         )
     if date_from:

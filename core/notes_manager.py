@@ -156,12 +156,12 @@ def list_notes(
     if category:
         query = query.where(InvestigationNote.category == category)
     if search:
-        pattern = f"%{search.strip()}%"
+        pattern = "%" + search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         query = query.where(
             or_(
-                InvestigationNote.title.ilike(pattern),
-                InvestigationNote.description.ilike(pattern),
-                InvestigationNote.tags.ilike(pattern),
+                InvestigationNote.title.ilike(pattern, escape="\\"),
+                InvestigationNote.description.ilike(pattern, escape="\\"),
+                InvestigationNote.tags.ilike(pattern, escape="\\"),
             )
         )
     if include_in_report_only:

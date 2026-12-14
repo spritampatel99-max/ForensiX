@@ -1,0 +1,11 @@
+# Headless CLI dependencies — everything the CLI/localhost viewer needs,
+# WITHOUT Streamlit/pandas/plotly (the browser UI extras in requirements.txt).
+SQLAlchemy>=2.0,<3.0
+Pillow>=10.3,<13.0
+ExifRead>=3.0,<4.0
+PyMuPDF>=1.24,<2.0
+Jinja2>=3.1,<4.0
+pydantic>=2.7,<3.0
+python-evtx>=0.8,<1.0
+cryptography>=43,<47
+reportlab>=4.2,<5.0

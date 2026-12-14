@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forensix"
+version = "1.2.0"
+description = "ForensiX — local-first digital forensics toolkit (CLI + optional Streamlit UI)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "SQLAlchemy>=2.0,<3.0",
+    "Pillow>=10.3,<13.0",
+    "ExifRead>=3.0,<4.0",
+    "PyMuPDF>=1.24,<2.0",
+    "Jinja2>=3.1,<4.0",
+    "pydantic>=2.7,<3.0",
+    "python-evtx>=0.8,<1.0",
+    "cryptography>=43,<47",
+    "reportlab>=4.2,<5.0",
+]
+
+[project.optional-dependencies]
+ui = [
+    "streamlit>=1.39,<2.0",
+    "pandas>=2.2,<3.0",
+    "plotly>=5.22,<7.0",
+]
+dev = ["pytest>=8.2,<9.0", "pytest-cov>=5.0,<7.0"]
+
+[project.scripts]
+forensix = "cli.main:main"
+
+[tool.setuptools]
+py-modules = ["config"]
+packages = ["cli", "core", "database", "database.repositories", "reports", "analyzers", "ui", "ui.components"]

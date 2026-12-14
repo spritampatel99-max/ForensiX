@@ -74,16 +74,16 @@ def search_all(
     results = SearchResults(query=text)
     if len(text) < 2:
         return results
-    pattern = f"%{text}%"
+    pattern = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
     case_query = select(Case).where(
         or_(
-            Case.case_number.ilike(pattern),
-            Case.title.ilike(pattern),
-            Case.description.ilike(pattern),
-            Case.investigator.ilike(pattern),
-            Case.tags.ilike(pattern),
-            Case.reference_number.ilike(pattern),
+            Case.case_number.ilike(pattern, escape="\\"),
+            Case.title.ilike(pattern, escape="\\"),
+            Case.description.ilike(pattern, escape="\\"),
+            Case.investigator.ilike(pattern, escape="\\"),
+            Case.tags.ilike(pattern, escape="\\"),
+            Case.reference_number.ilike(pattern, escape="\\"),
         )
     )
     if case_id:
@@ -104,15 +104,15 @@ def search_all(
 
     evidence_query = select(Evidence).where(
         or_(
-            Evidence.original_filename.ilike(pattern),
-            Evidence.evidence_number.ilike(pattern),
-            Evidence.sha256.ilike(pattern),
-            Evidence.sha512.ilike(pattern),
-            Evidence.source_path.ilike(pattern),
-            Evidence.detected_format.ilike(pattern),
-            Evidence.tags.ilike(pattern),
-            Evidence.description.ilike(pattern),
-            Evidence.mime_type.ilike(pattern),
+            Evidence.original_filename.ilike(pattern, escape="\\"),
+            Evidence.evidence_number.ilike(pattern, escape="\\"),
+            Evidence.sha256.ilike(pattern, escape="\\"),
+            Evidence.sha512.ilike(pattern, escape="\\"),
+            Evidence.source_path.ilike(pattern, escape="\\"),
+            Evidence.detected_format.ilike(pattern, escape="\\"),
+            Evidence.tags.ilike(pattern, escape="\\"),
+            Evidence.description.ilike(pattern, escape="\\"),
+            Evidence.mime_type.ilike(pattern, escape="\\"),
         )
     )
     if case_id:
@@ -154,7 +154,7 @@ def search_all(
     metadata_query = (
         select(MetadataRecord, Evidence)
         .join(Evidence, MetadataRecord.evidence_id == Evidence.id)
-        .where(or_(MetadataRecord.key.ilike(pattern), MetadataRecord.value.ilike(pattern)))
+        .where(or_(MetadataRecord.key.ilike(pattern, escape="\\"), MetadataRecord.value.ilike(pattern, escape="\\")))
     )
     if case_id:
         metadata_query = metadata_query.where(Evidence.case_id == case_id)
@@ -175,10 +175,10 @@ def search_all(
 
     notes_query = select(InvestigationNote).where(
         or_(
-            InvestigationNote.title.ilike(pattern),
-            InvestigationNote.description.ilike(pattern),
-            InvestigationNote.tags.ilike(pattern),
-            InvestigationNote.author.ilike(pattern),
+            InvestigationNote.title.ilike(pattern, escape="\\"),
+            InvestigationNote.description.ilike(pattern, escape="\\"),
+            InvestigationNote.tags.ilike(pattern, escape="\\"),
+            InvestigationNote.author.ilike(pattern, escape="\\"),
         )
     )
     if case_id:
@@ -200,10 +200,10 @@ def search_all(
 
     timeline_query = select(TimelineEvent).where(
         or_(
-            TimelineEvent.description.ilike(pattern),
-            TimelineEvent.original_timestamp.ilike(pattern),
-            TimelineEvent.analyst_notes.ilike(pattern),
-            TimelineEvent.timestamp_source.ilike(pattern),
+            TimelineEvent.description.ilike(pattern, escape="\\"),
+            TimelineEvent.original_timestamp.ilike(pattern, escape="\\"),
+            TimelineEvent.analyst_notes.ilike(pattern, escape="\\"),
+            TimelineEvent.timestamp_source.ilike(pattern, escape="\\"),
         )
     )
     if case_id:

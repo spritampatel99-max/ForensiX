@@ -531,15 +531,15 @@ def list_evidence(
     if case_id:
         query = query.where(Evidence.case_id == case_id)
     if search:
-        pattern = f"%{search.strip()}%"
+        pattern = "%" + search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         query = query.where(
             or_(
-                Evidence.original_filename.ilike(pattern),
-                Evidence.evidence_number.ilike(pattern),
-                Evidence.sha256.ilike(pattern),
-                Evidence.source_path.ilike(pattern),
-                Evidence.tags.ilike(pattern),
-                Evidence.detected_format.ilike(pattern),
+                Evidence.original_filename.ilike(pattern, escape="\\"),
+                Evidence.evidence_number.ilike(pattern, escape="\\"),
+                Evidence.sha256.ilike(pattern, escape="\\"),
+                Evidence.source_path.ilike(pattern, escape="\\"),
+                Evidence.tags.ilike(pattern, escape="\\"),
+                Evidence.detected_format.ilike(pattern, escape="\\"),
             )
         )
     if extension:
@@ -559,11 +559,11 @@ def count_evidence(session: Session, *, case_id: str | None = None, search: str 
     if case_id:
         query = query.where(Evidence.case_id == case_id)
     if search:
-        pattern = f"%{search.strip()}%"
+        pattern = "%" + search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         query = query.where(or_(
-            Evidence.original_filename.ilike(pattern),
-            Evidence.evidence_number.ilike(pattern),
-            Evidence.sha256.ilike(pattern),
+            Evidence.original_filename.ilike(pattern, escape="\\"),
+            Evidence.evidence_number.ilike(pattern, escape="\\"),
+            Evidence.sha256.ilike(pattern, escape="\\"),
         ))
     if not include_demo:
         query = query.where(Evidence.is_demo.is_(False))
